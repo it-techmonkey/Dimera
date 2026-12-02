@@ -41,6 +41,47 @@ export function addDays(date: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** The Monday of the week containing `date`. */
+export function weekStart(date: string) {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((weekday + 6) % 7));
+}
+
+/** The current month at the salon, as YYYY-MM. */
+export const salonMonth = () => salonToday().slice(0, 7);
+
+/** A month from the URL, or the current one when it is missing or invalid. */
+export function parseMonth(value: string) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) &&
+    value >= "2000-01" &&
+    value <= "2100-12"
+    ? value
+    : salonMonth();
+}
+
+/** First and last day of a YYYY-MM month. */
+export function monthRange(month: string) {
+  const first = `${month}-01`;
+  const next = new Date(`${first}T00:00:00Z`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  return { first, last: addDays(next.toISOString().slice(0, 10), -1) };
+}
+
+/** "2026-12" shifted by n months, as YYYY-MM. */
+export function shiftMonth(month: string, n: number) {
+  const d = new Date(`${month}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 7);
+}
+
+/** "2026-12" → "December 2026". */
+export const monthLabel = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    month: "long",
+    year: "numeric",
+  });
+
 /** "2026-10-21" → "Wed 21 Oct 2026". */
 export const formatShortDate = (date: string) =>
   new Date(`${date}T00:00:00Z`)

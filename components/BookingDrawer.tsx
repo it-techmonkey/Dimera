@@ -245,7 +245,10 @@ export default function BookingDrawer({
           setForm((f) => ({ ...f, appointment_time: "" }));
           loadSlots(form.appointment_date, form.service);
         }
-        throw new Error(data?.error || "Please try again in a moment.");
+        throw new Error(
+          (data?.error || "Please try again in a moment.") +
+            (data?.detail ? ` [dev: ${data.detail}]` : ""),
+        );
       }
       if (stillOpen()) setDone(true);
     } catch (e) {

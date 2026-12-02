@@ -10,8 +10,13 @@ export type GridEvent = {
   href: string;
   /** Full description, shown on hover and read by screen readers. */
   title: string;
-  /** What to print inside the block: name, treatment, artisan. */
+  /** What to print inside the block: name, treatment. */
   lines: string[];
+  /** Who the booking is assigned to, always shown. */
+  who: string;
+  /** One character for blocks too narrow to fit the name. */
+  initial: string;
+  assigned: boolean;
   className: string;
 };
 
@@ -110,6 +115,12 @@ export default function TimeGrid({ columns, from, to, now, minColumn }: Props) {
                       {line}
                     </span>
                   ))}
+                  <span className={`adm-ev-who ${item.assigned ? "" : "adm-ev-who-none"}`}>
+                    <span className="adm-who-full">{item.who}</span>
+                    <span className="adm-who-initial" aria-hidden="true">
+                      {item.initial}
+                    </span>
+                  </span>
                 </Link>
               );
             })}

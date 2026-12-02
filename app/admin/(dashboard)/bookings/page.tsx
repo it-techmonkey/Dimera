@@ -9,7 +9,7 @@ import {
   type SearchParams,
 } from "@/lib/admin/bookings";
 import { statuses, statusLabels } from "@/lib/bookings";
-import { stylists } from "@/lib/data";
+import { assigneeChoices } from "@/lib/bookings";
 
 export const metadata: Metadata = { title: "Bookings" };
 
@@ -66,12 +66,12 @@ export default async function BookingsPage({
           </select>
         </label>
         <label className="adm-field">
-          <span>Artisan</span>
+          <span>Assigned to</span>
           <select name="stylist" defaultValue={stylist}>
-            <option value="">All</option>
-            {stylists.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+            <option value="">Everyone</option>
+            {assigneeChoices(true).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
               </option>
             ))}
           </select>

@@ -1,5 +1,11 @@
 import "server-only";
-import { serviceName, stylistName, type Booking } from "@/lib/bookings";
+import {
+  assigneeName,
+  customerFacingName,
+  isAssigned,
+  serviceName,
+  type Booking,
+} from "@/lib/bookings";
 import { contact, formatPrice, menuItems } from "@/lib/data";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { shorten } from "@/lib/text";
@@ -47,7 +53,7 @@ const firstName = (b: Booking) => b.name.trim().split(/\s+/)[0] || "there";
 
 const longDate = formatShortDate;
 
-function bookingRows(b: Booking): Row[] {
+function bookingRows(b: Booking, audience: "customer" | "salon"): Row[] {
   const price = menuItems.find((s) => s.id === b.service)?.price;
   const service = price
     ? `${serviceName(b.service)} (${formatPrice(price)})`
@@ -56,10 +62,14 @@ function bookingRows(b: Booking): Row[] {
     ["Treatment", service],
     ["Date", longDate(b.appointment_date)],
     ["Time", `${b.appointment_time} (Dubai time)`],
-    [
-      "With",
-      b.stylist === "any" ? "First available artisan" : stylistName(b.stylist),
-    ],
+    audience === "customer"
+      ? ["Your team member", customerFacingName(b.stylist)]
+      : [
+          "Assigned to",
+          isAssigned(b.stylist)
+            ? `${assigneeName(b.stylist)} (the customer asked for them)`
+            : "Nobody yet: the customer has no preference",
+        ],
   ];
 }
 
@@ -134,7 +144,7 @@ ${
 ${c.closing ? `<tr><td style="padding:18px 32px 0">${escape(c.closing)}</td></tr>` : ""}
 <tr><td style="padding:28px 32px 28px;font-size:13px;color:#5d554c">${
     c.salonFooter
-      ? `Dimera Beauty Salon<br>${contact.address.map(escape).join("<br>")}<br>${escape(contact.hours.join(" · "))}`
+      ? `Dimera Beauty Salon<br>${contact.address.map(escape).join("<br>")}<br>${escape(contact.hours.join(" · "))}<br>${escape(contact.phone)}`
       : "Dimera booking alert"
   }</td></tr>
 </table></td></tr></table></body></html>`;
@@ -152,7 +162,7 @@ ${c.closing ? `<tr><td style="padding:18px 32px 0">${escape(c.closing)}</td></tr
     ...(links.length ? [""] : []),
     ...(c.closing ? [c.closing, ""] : []),
     ...(c.salonFooter
-      ? ["Dimera Beauty Salon", ...contact.address, contact.hours.join(" · ")]
+      ? ["Dimera Beauty Salon", ...contact.address, contact.hours.join(" · "), contact.phone]
       : []),
   ].join("\n");
 
@@ -166,7 +176,7 @@ export function salonAlertEmail(b: Booking) {
     ["Customer", b.name],
     ["Phone", b.phone, `tel:${phone}`],
     ["Email", b.email ?? "Not given", b.email ? `mailto:${encodeURIComponent(b.email).replace("%40", "@")}` : undefined],
-    ...bookingRows(b),
+    ...bookingRows(b, "salon"),
     ["Their notes", b.notes || "None"],
   ];
   return render({
@@ -175,10 +185,13 @@ export function salonAlertEmail(b: Booking) {
     heading: "New booking request",
     paragraphs: [
       `${b.name} has asked for an appointment. It stays pending until you confirm or decline it.`,
+      ...(isAssigned(b.stylist)
+        ? []
+        : ["Open the dashboard to choose which team member will do it, then confirm."]),
     ],
     rows,
     button: {
-      label: "Review in the dashboard",
+      label: isAssigned(b.stylist) ? "Review in the dashboard" : "Assign and review",
       url: `${siteUrl()}/admin/bookings/${b.id}`,
     },
     closing: "Replying to this email writes to the customer.",
@@ -187,10 +200,10 @@ export function salonAlertEmail(b: Booking) {
 
 export function customerEmail(b: Booking, kind: EmailKind, today?: string) {
   const hello = `Hello ${firstName(b)},`;
-  const rows = [...bookingRows(b), where()];
+  const rows = [...bookingRows(b, "customer"), where()];
   const directions = { label: "Get directions", url: contact.mapsUrl };
   const calendar = { label: "Add to Google Calendar", url: calendarLink(b) };
-  const visit = `${serviceName(b.service)} on ${longDate(b.appointment_date)} at ${b.appointment_time}`;
+  const visit = `${serviceName(b.service)}${isAssigned(b.stylist) ? ` with ${assigneeName(b.stylist)}` : ""} on ${longDate(b.appointment_date)} at ${b.appointment_time}`;
 
   switch (kind) {
     case "received":

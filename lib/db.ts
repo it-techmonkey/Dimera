@@ -12,4 +12,5 @@ export function getSql() {
 export const bookingColumns = (sql: ReturnType<typeof getSql>) => sql`
   id, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
   service, stylist, appointment_date::text AS appointment_date, appointment_time,
-  name, email, phone, notes, admin_notes, source, status, duration_min`;
+  name, email, phone, notes, admin_notes, source, status, duration_min,
+  payment_amount::text AS payment_amount, payment_method, paid_on::text AS paid_on`;

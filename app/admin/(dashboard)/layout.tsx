@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/admin/actions";
 import AdminNav from "@/components/admin/AdminNav";
 import { countPending } from "@/lib/admin/bookings";
+import { countAwaitingPayment } from "@/lib/admin/payments";
 import { emailConfigured } from "@/lib/email/send";
 
 export default async function DashboardLayout({
@@ -10,7 +11,10 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  const pending = await countPending();
+  const [pending, awaiting] = await Promise.all([
+    countPending(),
+    countAwaitingPayment(),
+  ]);
 
   return (
     <>
@@ -18,7 +22,7 @@ export default async function DashboardLayout({
         <Link href="/admin" className="adm-wordmark">
           Dimera
         </Link>
-        <AdminNav pending={pending} />
+        <AdminNav pending={pending} awaiting={awaiting} />
         <div className="adm-actions">
           <Link href="/admin/bookings/new" className="adm-btn adm-btn-primary">
             New booking

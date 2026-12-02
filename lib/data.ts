@@ -264,13 +264,25 @@ export const testimonials = [
   },
 ];
 
+/** The team. "any" isn't a person: it means no one has been chosen yet. */
 export const stylists = [
   { id: "any", name: "No Preference", role: "First available artisan" },
-  { id: "amira", name: "Amira", role: "Master Lash & Nail Artist" },
-  { id: "leila", name: "Leila", role: "Hair Color Specialist" },
-  { id: "yasmin", name: "Yasmin", role: "Precision Cut & Stylist" },
-  { id: "noor", name: "Noor", role: "Spa & Pedicure Ritualist" },
+  { id: "joy", name: "Joy", role: "Dimera team" },
+  { id: "alexi", name: "Alexi", role: "Dimera team" },
+  { id: "monzour", name: "Monzour", role: "Dimera team" },
 ];
+
+/** The people who can be given a booking. */
+export const team = stylists.filter((s) => s.id !== "any");
+
+/** Earlier placeholder names. Old bookings may still carry them, so they stay
+ * readable, but nobody can be assigned to them. */
+export const formerTeam: Record<string, string> = {
+  amira: "Amira",
+  leila: "Leila",
+  yasmin: "Yasmin",
+  noor: "Noor",
+};
 
 export const timeSlots = [
   "10:00",
@@ -286,9 +298,9 @@ export const contact: {
   address: string[];
   mapsUrl: string;
   hours: string[];
-  /** Hidden until the salon's number is confirmed; set both to show it. */
-  phone?: string;
-  phoneHref?: string;
+  /** The salon's number, as customers read it, and as a tel: link. */
+  phone: string;
+  phoneHref: string;
   instagram: string;
   instagramUrl: string;
 } = {
@@ -296,6 +308,8 @@ export const contact: {
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Al+Abeir+Shop+6+Jumeirah+Village+Circle+Dubai",
   hours: ["Mon — Sat · 10:00 — 10:00", "Sunday · By appointment"],
+  phone: "+971 50 390 0886",
+  phoneHref: "tel:+971503900886",
   instagram: "@dimera.beauty",
   instagramUrl: "https://www.instagram.com/dimera.beauty",
 };

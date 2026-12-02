@@ -1,15 +1,10 @@
 import type { NextRequest } from "next/server";
 import { isAdmin } from "@/lib/admin/auth";
 import { exportBookings, parseFilters } from "@/lib/admin/bookings";
-import { serviceName, statusLabels, stylistName } from "@/lib/bookings";
+import { assigneeName, serviceName, statusLabels } from "@/lib/bookings";
+import { csvResponse } from "@/lib/csv";
+import { methodLabels, type PaymentMethod } from "@/lib/payments";
 import { formatTimestamp, salonToday } from "@/lib/time";
-
-/** Quotes a value, and stops spreadsheets from running customer text as a formula. */
-function cell(value: string | null) {
-  const text = value ?? "";
-  const safe = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 export async function GET(request: NextRequest) {
   if (!(await isAdmin()))
@@ -23,7 +18,7 @@ export async function GET(request: NextRequest) {
     "Time",
     "Status",
     "Service",
-    "Artisan",
+    "Assigned to",
     "Name",
     "Phone",
     "Email",
@@ -31,13 +26,16 @@ export async function GET(request: NextRequest) {
     "Private notes",
     "Source",
     "Created",
+    "Paid (AED)",
+    "Payment method",
+    "Collected on",
   ];
   const rows = (await exportBookings(filters)).map((b) => [
     b.appointment_date,
     b.appointment_time,
     statusLabels[b.status] ?? b.status,
     serviceName(b.service),
-    stylistName(b.stylist),
+    assigneeName(b.stylist),
     b.name,
     b.phone,
     b.email,
@@ -45,15 +43,9 @@ export async function GET(request: NextRequest) {
     b.admin_notes,
     b.source,
     formatTimestamp(b.created_at),
+    b.payment_amount,
+    methodLabels[b.payment_method as PaymentMethod] ?? b.payment_method,
+    b.paid_on,
   ]);
-  const csv = [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
-
-  // The leading BOM makes Excel read accented and Arabic names correctly.
-  return new Response(`﻿${csv}`, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="dimera-bookings-${salonToday()}.csv"`,
-      "Cache-Control": "private, no-store",
-    },
-  });
+  return csvResponse([header, ...rows], `dimera-bookings-${salonToday()}.csv`);
 }

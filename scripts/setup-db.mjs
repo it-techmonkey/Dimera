@@ -37,6 +37,17 @@ await sql`
     ADD COLUMN IF NOT EXISTS reminder_sent_at timestamptz,
     ADD COLUMN IF NOT EXISTS duration_min integer NOT NULL DEFAULT 60
 `;
+// Payments: the amount collected for a visit, how, and the day it was collected.
+await sql`
+  ALTER TABLE reservations
+    ADD COLUMN IF NOT EXISTS payment_amount numeric(10,2),
+    ADD COLUMN IF NOT EXISTS payment_method text,
+    ADD COLUMN IF NOT EXISTS paid_on date
+`;
+await sql`
+  CREATE INDEX IF NOT EXISTS reservations_paid_on_idx
+  ON reservations (paid_on) WHERE payment_amount IS NOT NULL
+`;
 await sql`
   CREATE INDEX IF NOT EXISTS reservations_status_idx
   ON reservations (status, created_at)

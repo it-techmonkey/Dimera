@@ -233,6 +233,8 @@ export type Customer = {
   no_shows: number;
   last_visit: string | null;
   next_visit: string | null;
+  /** AED collected across all of their visits, e.g. "450.00". */
+  paid: string;
 };
 
 /** One row per phone number; the last 9 digits match +971 5x and 05x alike. */
@@ -260,7 +262,8 @@ export async function listCustomers(q: string, requestedPage: number) {
       (max(appointment_date) FILTER (WHERE status = 'completed'))::text AS last_visit,
       (min(appointment_date) FILTER (
         WHERE status = 'confirmed' AND appointment_date >= ${today}::date
-      ))::text AS next_visit
+      ))::text AS next_visit,
+      coalesce(sum(payment_amount), 0)::text AS paid
     FROM reservations WHERE ${matching}
     GROUP BY ${key}
     ORDER BY max(created_at) DESC
@@ -290,7 +293,14 @@ export async function changeStatus(
 
 export type BookingInput = Omit<
   Booking,
-  "id" | "created_at" | "admin_notes" | "source" | "status"
+  | "id"
+  | "created_at"
+  | "admin_notes"
+  | "source"
+  | "status"
+  | "payment_amount"
+  | "payment_method"
+  | "paid_on"
 >;
 
 export async function createBooking(
@@ -340,6 +350,24 @@ export async function updateBooking(
   return rows.length > 0;
 }
 
+/** False when the booking is gone or was assigned to someone else meanwhile. */
+export async function assignBooking(
+  id: string,
+  from: string,
+  to: string,
+  message: string,
+) {
+  const sql = await adminSql();
+  const rows = await sql`
+    WITH changed AS (
+      UPDATE reservations SET stylist = ${to}
+      WHERE id = ${id}::uuid AND stylist = ${from} RETURNING id
+    )
+    INSERT INTO reservation_events (reservation_id, message)
+    SELECT id, ${message}::text FROM changed RETURNING reservation_id`;
+  return rows.length > 0;
+}
+
 export async function saveAdminNotes(id: string, notes: string | null) {
   const sql = await adminSql();
   const rows = await sql`
@@ -348,11 +376,12 @@ export async function saveAdminNotes(id: string, notes: string | null) {
   return rows.length > 0;
 }
 
-/** False when the booking is gone or no longer in a status that may be erased. */
+/** False when the booking is gone, not closed, or has a payment recorded. */
 export async function removeBooking(id: string) {
   const sql = await adminSql();
   const rows = await sql`
     DELETE FROM reservations
-    WHERE id = ${id}::uuid AND status IN ('declined', 'cancelled') RETURNING id`;
+    WHERE id = ${id}::uuid AND status IN ('declined', 'cancelled')
+      AND payment_amount IS NULL RETURNING id`;
   return rows.length > 0;
 }

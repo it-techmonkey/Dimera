@@ -14,6 +14,7 @@ const jsonLd = {
     addressLocality: "Dubai",
     addressCountry: "AE",
   },
+  telephone: contact.phoneHref.replace("tel:", ""),
   hasMap: contact.mapsUrl,
   priceRange: "AED 15 – 420",
   currenciesAccepted: "AED",

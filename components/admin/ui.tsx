@@ -2,10 +2,12 @@ import Link from "next/link";
 import {
   serviceName,
   statusLabels,
-  stylistName,
+  assigneeName,
+  isAssigned,
   type Booking,
   type Status,
 } from "@/lib/bookings";
+import { formatAed, isAwaitingPayment } from "@/lib/payments";
 import { formatShortDate } from "@/lib/time";
 
 export function StatusBadge({ status }: { status: Status }) {
@@ -14,6 +16,30 @@ export function StatusBadge({ status }: { status: Status }) {
       {statusLabels[status] ?? status}
     </span>
   );
+}
+
+/** Who a booking is with. Unassigned is flagged so it can't be missed. */
+export function Assignee({ id }: { id: string }) {
+  return isAssigned(id) ? (
+    <span className="adm-who">{assigneeName(id)}</span>
+  ) : (
+    <span className="adm-who adm-who-none">{assigneeName(id)}</span>
+  );
+}
+
+/** Whether the money has been collected, for visits that took place. */
+export function PaymentBadge({ b }: { b: Booking }) {
+  if (b.payment_amount !== null)
+    return b.payment_method === "waived" ? (
+      <span className="adm-badge adm-badge-cancelled">No charge</span>
+    ) : (
+      <span className="adm-badge adm-badge-confirmed">
+        Paid {formatAed(b.payment_amount)}
+      </span>
+    );
+  if (isAwaitingPayment(b))
+    return <span className="adm-badge adm-badge-pending">Awaiting payment</span>;
+  return <span className="adm-muted">–</span>;
 }
 
 export function BookingsTable({ rows }: { rows: Booking[] }) {
@@ -25,8 +51,9 @@ export function BookingsTable({ rows }: { rows: Booking[] }) {
             <th>Appointment</th>
             <th>Customer</th>
             <th>Service</th>
-            <th>Artisan</th>
+            <th>Assigned to</th>
             <th>Status</th>
+            <th>Payment</th>
           </tr>
         </thead>
         <tbody>
@@ -42,9 +69,14 @@ export function BookingsTable({ rows }: { rows: Booking[] }) {
                 <span className="adm-sub">{b.phone}</span>
               </td>
               <td data-label="Service">{serviceName(b.service)}</td>
-              <td data-label="Artisan">{stylistName(b.stylist)}</td>
+              <td data-label="Assigned to">
+                <Assignee id={b.stylist} />
+              </td>
               <td data-label="Status">
                 <StatusBadge status={b.status} />
+              </td>
+              <td data-label="Payment">
+                <PaymentBadge b={b} />
               </td>
             </tr>
           ))}

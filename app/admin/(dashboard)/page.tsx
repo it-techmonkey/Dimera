@@ -1,9 +1,16 @@
 import Link from "next/link";
 import AutoRefresh from "@/components/admin/AutoRefresh";
+import AssignControl from "@/components/admin/AssignControl";
 import StatusActions from "@/components/admin/StatusActions";
-import { StatusBadge } from "@/components/admin/ui";
+import { Assignee, StatusBadge } from "@/components/admin/ui";
 import { getOverview } from "@/lib/admin/bookings";
-import { nextStatuses, serviceName, stylistName } from "@/lib/bookings";
+import {
+  assigneeChoices,
+  assigneeName,
+  isAssigned,
+  nextStatuses,
+  serviceName,
+} from "@/lib/bookings";
 import {
   addDays,
   formatDate,
@@ -65,9 +72,7 @@ export default async function OverviewPage() {
                 <Link href={`/admin/bookings/${b.id}`} className="adm-link">
                   {b.name}
                 </Link>
-                <p>
-                  {serviceName(b.service)} with {stylistName(b.stylist)}
-                </p>
+                <p>{serviceName(b.service)}</p>
                 <p>
                   {formatShortDate(b.appointment_date)}, {b.appointment_time}
                   {b.appointment_date < today && (
@@ -77,10 +82,18 @@ export default async function OverviewPage() {
                 <p className="adm-muted">
                   {b.phone} · requested {formatTimestamp(b.created_at)}
                 </p>
+                <AssignControl
+                  id={b.id}
+                  current={b.stylist}
+                  currentLabel={assigneeName(b.stylist)}
+                  canUnassign
+                  team={assigneeChoices(false)}
+                />
                 <StatusActions
                   id={b.id}
                   status={b.status}
                   options={["confirmed", "declined"]}
+                  canConfirm={isAssigned(b.stylist)}
                 />
               </li>
             ))}
@@ -107,7 +120,7 @@ export default async function OverviewPage() {
                   <StatusBadge status={b.status} />
                 </div>
                 <p>
-                  {serviceName(b.service)} with {stylistName(b.stylist)}
+                  {serviceName(b.service)} · <Assignee id={b.stylist} />
                 </p>
                 {b.status === "confirmed" && (
                   <StatusActions

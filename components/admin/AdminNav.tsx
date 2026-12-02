@@ -7,10 +7,17 @@ const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/bookings", label: "Bookings" },
+  { href: "/admin/payments", label: "Payments" },
   { href: "/admin/customers", label: "Customers" },
 ];
 
-export default function AdminNav({ pending }: { pending: number }) {
+export default function AdminNav({
+  pending,
+  awaiting,
+}: {
+  pending: number;
+  awaiting: number;
+}) {
   const pathname = usePathname();
 
   return (
@@ -30,6 +37,12 @@ export default function AdminNav({ pending }: { pending: number }) {
               <span className="adm-count">
                 {pending}
                 <span className="sr-only"> new requests</span>
+              </span>
+            )}
+            {href === "/admin/payments" && awaiting > 0 && (
+              <span className="adm-count">
+                {awaiting}
+                <span className="sr-only"> visits awaiting payment</span>
               </span>
             )}
           </Link>

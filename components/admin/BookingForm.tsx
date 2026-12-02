@@ -3,12 +3,17 @@
 import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { saveBookingAction } from "@/app/admin/actions";
-import { serviceName, stylistName, type Booking } from "@/lib/bookings";
+import {
+  assigneeChoices,
+  assigneeName,
+  isAssigned,
+  serviceName,
+  type Booking,
+} from "@/lib/bookings";
 import {
   menuItems,
   priceMenu,
   serviceDuration,
-  stylists,
   timeSlots,
 } from "@/lib/data";
 
@@ -117,14 +122,17 @@ export default function BookingForm({ booking, defaults }: Props) {
           />
         </label>
         <label className="adm-field">
-          <span>Artisan</span>
+          <span>Assigned to</span>
           <select name="stylist" defaultValue={stylist}>
-            {!stylists.some((s) => s.id === stylist) && (
-              <option value={stylist}>{stylistName(stylist)}</option>
+            {/* A former team member can stay on an old booking, but not be picked. */}
+            {stylist !== "any" && !isAssigned(stylist) && (
+              <option value={stylist} disabled>
+                {assigneeName(stylist)}: choose someone else
+              </option>
             )}
-            {stylists.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+            {assigneeChoices(true).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.id === "any" ? "Unassigned (needed before confirming)" : c.label}
               </option>
             ))}
           </select>
@@ -205,7 +213,7 @@ export default function BookingForm({ booking, defaults }: Props) {
       {/* Stays after the main button: Enter presses the first submit button. */}
       {state.clash && (
         <div role="alert" className="adm-alert adm-alert-warn">
-          <p>{state.clash} Choose another time or artisan, or save it anyway.</p>
+          <p>{state.clash} Choose another time or team member, or save it anyway.</p>
           <button
             type="submit"
             name="force"

@@ -18,9 +18,16 @@ type Props = {
   status: Status;
   /** Which changes to offer, in order. */
   options: Status[];
+  /** False while nobody is assigned: confirming is then not allowed. */
+  canConfirm?: boolean;
 };
 
-export default function StatusActions({ id, status, options }: Props) {
+export default function StatusActions({
+  id,
+  status,
+  options,
+  canConfirm = true,
+}: Props) {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult>({});
 
@@ -52,7 +59,7 @@ export default function StatusActions({ id, status, options }: Props) {
           <button
             key={to}
             type="button"
-            disabled={pending}
+            disabled={pending || (to === "confirmed" && !canConfirm)}
             onClick={() => change(to)}
             className={`adm-btn ${
               to === "confirmed" || to === "completed"
@@ -69,6 +76,9 @@ export default function StatusActions({ id, status, options }: Props) {
           </button>
         ))}
       </div>
+      {!canConfirm && options.includes("confirmed") && (
+        <p className="adm-muted">Choose a team member before confirming.</p>
+      )}
       {result.error && (
         <p role="alert" className="adm-alert adm-alert-error">
           {result.error}

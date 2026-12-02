@@ -16,7 +16,9 @@ import { artisanIds, toMinutes } from "@/lib/availability";
 import {
   serviceName,
   statusLabels,
-  stylistName,
+  assigneeChoices,
+  assigneeName,
+  isAssigned,
   type Booking,
   type Status,
 } from "@/lib/bookings";
@@ -27,15 +29,10 @@ import {
   formatShortDate,
   salonNow,
   salonToday,
+  weekStart,
 } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Calendar" };
-
-/** The Monday of the week containing `date`. */
-function weekStart(date: string) {
-  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return addDays(date, -((weekday + 6) % 7));
-}
 
 const statusOrder: Status[] = ["pending", "confirmed", "completed", "no_show"];
 
@@ -57,7 +54,7 @@ export default async function CalendarPage({
   const bookings = stylist ? week.filter((b) => b.stylist === stylist) : week;
   const shown = view === "week" ? bookings : bookings.filter((b) => b.appointment_date === date);
 
-  // ---- Which bookings overlap another booking for the same artisan ----
+  // ---- Which bookings overlap another booking for the same team member ----
   const clashing = new Set<string>();
   for (const a of shown) {
     if (!artisanIds.includes(a.stylist)) continue;
@@ -81,16 +78,19 @@ export default async function CalendarPage({
   const from = Math.floor(Math.min(open, ...starts) / 60) * 60;
   const to = Math.min(24 * 60, Math.ceil(Math.max(close, ...ends) / 60) * 60);
 
-  const toEvent = (b: Booking, withArtisan: boolean): GridEvent => {
+  const toEvent = (b: Booking): GridEvent => {
     const start = toMinutes(b.appointment_time);
-    const artisan = b.stylist === "any" ? "Any artisan" : stylistName(b.stylist);
+    const who = assigneeName(b.stylist);
     return {
       id: b.id,
       start,
       end: start + b.duration_min,
       href: `/admin/bookings/${b.id}`,
-      title: `${b.appointment_time} ${b.name}, ${serviceName(b.service)}, ${artisan}, ${statusLabels[b.status]}${clashing.has(b.id) ? ", overlaps another booking" : ""}`,
-      lines: [b.name, serviceName(b.service), ...(withArtisan ? [artisan] : [])],
+      title: `${b.appointment_time} ${b.name}, ${serviceName(b.service)}, assigned to ${who}, ${statusLabels[b.status]}${clashing.has(b.id) ? ", overlaps another booking" : ""}`,
+      lines: [b.name, serviceName(b.service)],
+      who,
+      initial: isAssigned(b.stylist) ? who.charAt(0) : "?",
+      assigned: isAssigned(b.stylist),
       className: `adm-ev-${b.status}${clashing.has(b.id) ? " adm-ev-clash" : ""}`,
     };
   };
@@ -108,7 +108,7 @@ export default async function CalendarPage({
   const addHref = (day: string, who: string) => (time: string) =>
     `/admin/bookings/new?${new URLSearchParams({ date: day, time, ...(who && who !== "any" && { stylist: who }) })}`;
 
-  // ---- Columns: seven days, or one column per artisan ----
+  // ---- Columns: seven days, or one column per team member ----
   let columns: GridColumn[];
   if (view === "week") {
     columns = days.map((day) => {
@@ -117,7 +117,7 @@ export default async function CalendarPage({
       return {
         key: day,
         isToday: day === today,
-        events: mine.map((b) => toEvent(b, !stylist)),
+        events: mine.map((b) => toEvent(b)),
         addHref: addHref(day, stylist),
         header: (
           <Link
@@ -145,11 +145,11 @@ export default async function CalendarPage({
       return {
         key: id,
         isToday: date === today,
-        events: mine.map((b) => toEvent(b, false)),
+        events: mine.map((b) => toEvent(b)),
         addHref: addHref(date, id),
         header: (
           <div>
-            <strong>{id === "any" ? "Any artisan" : stylistName(id)}</strong>
+            <strong>{assigneeName(id)}</strong>
             <span>
               {mine.length} {mine.length === 1 ? "booking" : "bookings"}
             </span>
@@ -216,11 +216,11 @@ export default async function CalendarPage({
             defaultValue={date}
             className="adm-input"
           />
-          <select name="stylist" aria-label="Artisan" defaultValue={stylist} className="adm-input">
-            <option value="">All artisans</option>
-            {stylists.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.id === "any" ? "Any artisan (unassigned)" : s.name}
+          <select name="stylist" aria-label="Team member" defaultValue={stylist} className="adm-input">
+            <option value="">Whole team</option>
+            {assigneeChoices(true).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
               </option>
             ))}
           </select>
@@ -241,7 +241,7 @@ export default async function CalendarPage({
 
       {clashing.size > 0 && (
         <div role="status" className="adm-alert adm-alert-warn">
-          {clashing.size} bookings overlap another booking for the same artisan
+          {clashing.size} bookings overlap another booking for the same team member
           (outlined in red). Open one to move it.
         </div>
       )}

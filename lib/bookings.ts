@@ -1,4 +1,4 @@
-import { menuItems, stylists } from "./data";
+import { formerTeam, menuItems, stylists, team } from "./data";
 
 export const statuses = [
   "pending",
@@ -59,14 +59,36 @@ export type Booking = {
   status: Status;
   /** How long the visit takes, in minutes. */
   duration_min: number;
+  /** AED collected for the visit, e.g. "150.00"; null until a payment is recorded. */
+  payment_amount: string | null;
+  payment_method: string | null;
+  /** The day the money was collected, YYYY-MM-DD. */
+  paid_on: string | null;
 };
 
 // Fall back to the stored id so old bookings survive menu or staff changes.
 export const serviceName = (id: string) =>
   menuItems.find((s) => s.id === id)?.name ?? id;
 
-export const stylistName = (id: string) =>
-  stylists.find((s) => s.id === id)?.name ?? id;
+/** Who a booking is with, for the dashboard. */
+export const assigneeName = (id: string) =>
+  id === "any"
+    ? "Unassigned"
+    : (stylists.find((s) => s.id === id)?.name ??
+      (formerTeam[id] ? `${formerTeam[id]} (former)` : id));
+
+/** Who a customer is told they will see. */
+export const customerFacingName = (id: string) =>
+  id === "any" ? "First available team member" : assigneeName(id);
+
+/** True when a real, current team member has the booking. */
+export const isAssigned = (id: string) => team.some((t) => t.id === id);
+
+/** The choices for a team picker: the team, plus "Unassigned" when allowed. */
+export const assigneeChoices = (withUnassigned: boolean) => [
+  ...(withUnassigned ? [{ id: "any", label: "Unassigned" }] : []),
+  ...team.map((t) => ({ id: t.id, label: t.name })),
+];
 
 /** Digits in the international form wa.me needs. Local UAE numbers get 971. */
 export function whatsappNumber(phone: string) {

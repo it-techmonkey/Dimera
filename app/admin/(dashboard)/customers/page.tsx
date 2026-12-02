@@ -7,6 +7,7 @@ import {
   parseFilters,
   type SearchParams,
 } from "@/lib/admin/bookings";
+import { formatAed } from "@/lib/payments";
 import { formatShortDate } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Customers" };
@@ -61,6 +62,7 @@ export default async function CustomersPage({
                 <th>No-shows</th>
                 <th>Last visit</th>
                 <th>Next visit</th>
+                <th className="adm-num">Total paid</th>
               </tr>
             </thead>
             <tbody>
@@ -89,6 +91,9 @@ export default async function CustomersPage({
                   </td>
                   <td data-label="Next visit">
                     {c.next_visit ? formatShortDate(c.next_visit) : "None"}
+                  </td>
+                  <td data-label="Total paid" className="adm-num">
+                    {Number(c.paid) > 0 ? formatAed(c.paid) : "–"}
                   </td>
                 </tr>
               ))}

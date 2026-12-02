@@ -101,13 +101,22 @@ export async function POST(request: Request) {
         source: "website",
         status: "pending",
         duration_min: minutes,
+        payment_amount: null,
+        payment_method: null,
+        paid_on: null,
       }).catch((error) => console.error("[reservation] email step failed", error)),
     );
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {
     console.error("[reservation] could not save", error);
     return NextResponse.json(
-      { error: "We couldn't save your reservation. Please try again in a moment." },
+      {
+        error: "We couldn't save your reservation. Please try again in a moment.",
+        // While developing, say what actually went wrong. Never in production.
+        ...(process.env.NODE_ENV === "development" && {
+          detail: error instanceof Error ? error.message : String(error),
+        }),
+      },
       { status: 500 },
     );
   }
