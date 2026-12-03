@@ -1,5 +1,5 @@
 import Site from "@/components/Site";
-import { contact, priceMenu } from "@/lib/data";
+import { contact, offerPrice, priceMenu } from "@/lib/data";
 
 // Structured data so search engines can show the salon, hours and prices.
 const jsonLd = {
@@ -44,7 +44,7 @@ const jsonLd = {
         itemOffered: { "@type": "Service", name: item.name },
         // Only exact prices; ranges and "from" prices stay descriptive.
         ...(/^\d+$/.test(item.price) && {
-          price: item.price,
+          price: offerPrice(item.price) ?? item.price,
           priceCurrency: "AED",
         }),
       })),

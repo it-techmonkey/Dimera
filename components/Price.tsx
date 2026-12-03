@@ -1,6 +1,9 @@
-import { formatPrice } from "@/lib/data";
+import { formatPrice, launchOffer, offerPrice } from "@/lib/data";
 
-/** Live price, with the post-launch price struck through while it differs. */
+/**
+ * The price to show. While the launch offer runs: the offer price, then the
+ * normal price struck through. Otherwise the price, with any older price struck.
+ */
 export default function Price({
   price,
   comparePrice,
@@ -8,6 +11,19 @@ export default function Price({
   price: string;
   comparePrice?: string;
 }) {
+  const offer = offerPrice(price);
+  if (offer) {
+    return (
+      <>
+        <span className="sr-only">{launchOffer.percent}% launch offer: </span>
+        {formatPrice(offer)}
+        <s className="ml-2 opacity-50">
+          <span className="sr-only">normal price </span>
+          {formatPrice(price)}
+        </s>
+      </>
+    );
+  }
   return (
     <>
       {comparePrice && comparePrice !== price && (

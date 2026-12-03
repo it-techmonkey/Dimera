@@ -137,3 +137,22 @@
 .header-mark .header-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .footer-legal{display:inline-flex;gap:22px}
 @media(max-width:767px){.header-mark .header-logo{width:32px;height:32px;margin-right:4px}.footer-legal{gap:16px}}
+
+/* Launch offer: the offer price, then the normal price struck through. */
+.launch-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 28px;
+  padding: 12px 18px;
+  border: 1px solid var(--bronze);
+  color: var(--ink);
+  font-size: 14px;
+}
+.launch-offer strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--bronze);
+}

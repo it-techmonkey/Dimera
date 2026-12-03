@@ -5,7 +5,7 @@ import LoyaltyCard from "@/components/account/LoyaltyCard";
 import PhoneForm from "@/components/account/PhoneForm";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { serviceName, type Booking } from "@/lib/bookings";
-import { contact, findTreatment, formatPrice } from "@/lib/data";
+import { contact, findTreatment, formatPrice, offerPrice } from "@/lib/data";
 import { calendarLink } from "@/lib/email/templates";
 import { getCustomer } from "@/lib/customer/auth";
 import { listMyBookings } from "@/lib/customer/data";
@@ -81,7 +81,7 @@ export default async function AccountPage() {
             )}
             {visit && <span className="acct-tag">Visit {visit}</span>}
             {reward && <span className="acct-tag acct-tag-gold">Reward: {reward.label}</span>}
-            {!past && price && <span className="acct-tag">{formatPrice(price)}</span>}
+            {!past && price && <span className="acct-tag">{formatPrice(offerPrice(price) ?? price)}</span>}
           </p>
           {b.notes && <p className="acct-note">Your note: {b.notes}</p>}
         </div>
@@ -166,13 +166,27 @@ export default async function AccountPage() {
                 </>
               )}
             </p>
-            <ul className="acct-rules">
-              {rewards.map((r) => (
-                <li key={r.at} className={loyalty.stamps >= r.at && !loyalty.full ? "is-done" : loyalty.full ? "is-done" : ""}>
-                  <strong>{ordinal(r.at)} visit</strong> {r.label}
-                </li>
-              ))}
+            <ul className="acct-rewards">
+              {rewards.map((r) => {
+                const earned = loyalty.full || loyalty.stamps >= r.at;
+                const isNext = !earned && r.at === loyalty.next.at;
+                const state = earned ? "is-earned" : isNext ? "is-next" : "";
+                return (
+                  <li key={r.at} className={`acct-reward ${state}`}>
+                    <span className="acct-reward-visit">{ordinal(r.at)} visit</span>
+                    <strong>{r.label}</strong>
+                    <span className="acct-reward-state">
+                      {earned ? "Earned ✓" : isNext ? `${r.at - loyalty.stamps} to go` : "Locked"}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
+            <ol className="acct-how">
+              <li>Visit us. Every completed appointment adds one stamp to your card.</li>
+              <li>Reach your 3rd, 6th and 10th visit to unlock a reward.</li>
+              <li>Tell us at the desk. We apply your reward when you pay for that visit.</li>
+            </ol>
             <p className="acct-fine">
               A visit counts once it is completed. Your reward is applied by the salon when
               you pay for that visit, and a new card starts after the {ordinal(cardSize)}.

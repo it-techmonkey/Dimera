@@ -4,7 +4,7 @@ import {
   serviceName,
   type Booking,
 } from "@/lib/bookings";
-import { contact, findTreatment, formatPrice } from "@/lib/data";
+import { contact, findTreatment, formatPrice, launchOffer, offerPrice } from "@/lib/data";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { shorten } from "@/lib/text";
 import { formatShortDate } from "@/lib/time";
@@ -58,7 +58,7 @@ function bookingRows(
 ): Row[] {
   const price = findTreatment(b.service)?.price;
   const service = price
-    ? `${serviceName(b.service)} (${formatPrice(price)})`
+    ? `${serviceName(b.service)} (${formatPrice(offerPrice(price) ?? price)}${offerPrice(price) ? `, ${launchOffer.percent}% launch offer` : ""})`
     : serviceName(b.service);
   return [
     ["Treatment", service],

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { priceMenu } from "@/lib/data";
+import { launchOffer, priceMenu } from "@/lib/data";
 import Price from "./Price";
 
 const categoryImages: Record<string, string> = {
@@ -28,6 +28,12 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
         <div><p className="eyebrow">The full menu</p><h2 id="collection-title" tabIndex={-1}>Find your ritual.</h2></div>
         <p>Explore the treatments and choose the one that fits your moment.</p>
       </div>
+      {launchOffer.percent > 0 && (
+        <p className="launch-offer" role="note">
+          <strong>{launchOffer.percent}% launch offer</strong>
+          <span>on every treatment. The prices below already include it.</span>
+        </p>
+      )}
       <div className="treatment-layout">
         <div className="treatment-image collection-desktop-image" aria-hidden="true">
           <Image key={group.id} src={categoryImages[group.id]} alt="" fill sizes="(min-width: 768px) 42vw, 100vw" className="directory-photo is-current" />
@@ -76,7 +82,7 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
               </div>
             );
           })}
-          <p className="collection-note">All prices in AED. Ranged services are confirmed with your artisan before treatment begins.</p>
+          <p className="collection-note">All prices in AED, with the launch offer applied. Ranged services are confirmed with your artisan before treatment begins.</p>
         </div>
       </div>
     </section>

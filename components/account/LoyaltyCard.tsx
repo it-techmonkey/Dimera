@@ -67,40 +67,39 @@ export default function LoyaltyCard({ completed }: { completed: number }) {
             const n = i + 1;
             const reward = rewards.find((r) => r.at === n);
             const stamped = n <= state.stamps;
+            const isNext = !state.full && n === state.stamps + 1;
+            const free = reward?.at === cardSize;
             return (
               <li
                 key={n}
-                className={`lc-stamp ${stamped ? "is-stamped" : ""} ${reward ? "is-reward" : ""}`}
-                aria-label={`Visit ${n}${reward ? `: ${reward.label}` : ""}${stamped ? ", stamped" : ""}`}
+                className="lc-slot"
+                aria-label={`Visit ${n}${reward ? `: ${reward.label}` : ""}${stamped ? ", stamped" : isNext ? ", next" : ""}`}
               >
-                {reward ? (
-                  <span className="lc-reward">
-                    {reward.at === cardSize ? (
-                      <>
-                        <svg viewBox="0 0 24 24" className="lc-gift" aria-hidden="true">
-                          <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                        </svg>
-                        <small>Free service</small>
-                      </>
-                    ) : (
-                      <>
-                        <b>{reward.short}</b>
-                        <small>OFF</small>
-                      </>
-                    )}
-                  </span>
-                ) : stamped ? (
-                  <svg viewBox="0 0 24 24" className="lc-check" aria-hidden="true">
-                    <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                ) : (
-                  <span className="lc-num">{n}</span>
-                )}
-                {stamped && reward && (
-                  <svg viewBox="0 0 24 24" className="lc-tick" aria-hidden="true">
-                    <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
+                <span
+                  className={`lc-stamp ${stamped ? "is-stamped" : ""} ${reward ? "is-reward" : ""} ${isNext ? "is-next" : ""}`}
+                >
+                  {free ? (
+                    <svg viewBox="0 0 24 24" className="lc-gift" aria-hidden="true">
+                      <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                    </svg>
+                  ) : reward ? (
+                    <b className="lc-pct">{reward.short}</b>
+                  ) : stamped ? (
+                    <svg viewBox="0 0 24 24" className="lc-check" aria-hidden="true">
+                      <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : (
+                    <span className="lc-num">{n}</span>
+                  )}
+                  {stamped && reward && (
+                    <svg viewBox="0 0 24 24" className="lc-tick" aria-hidden="true">
+                      <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className={`lc-cap ${reward ? "has-reward" : ""}`}>
+                  {reward ? (free ? "Free service" : "OFF") : isNext ? "Next" : ""}
+                </span>
               </li>
             );
           })}

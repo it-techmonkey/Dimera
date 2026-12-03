@@ -159,6 +159,27 @@ export function formatPrice(price: string) {
   return /\d/.test(price) ? `${price} AED` : price;
 }
 
+/**
+ * The launch offer: this percentage comes off every price on the website. The
+ * prices in the menu stay the normal ones; the site shows the offer price with
+ * the normal price struck through. Set `percent` to 0 to end the offer.
+ */
+export const launchOffer = { percent: 15 };
+
+/**
+ * The price after the launch offer, rounded up to a whole dirham:
+ * "75" → "64", "From 200" → "From 170", "40–50" → "34–43". Null when there is
+ * no offer or the price has no number ("Price on consultation").
+ */
+export function offerPrice(price: string): string | null {
+  const off = launchOffer.percent;
+  if (!(off > 0 && off < 100) || !/\d/.test(price)) return null;
+  return price.replace(/\d+(?:\.\d+)?/g, (n) =>
+    // Work in whole fils first so 0.1 + 0.2 style float noise can't tip the rounding.
+    String(Math.ceil(Math.round(Number(n) * (100 - off)) / 100)),
+  );
+}
+
 /** A showcase card on the page. Quick Book opens the drawer on `bookId`. */
 export type Service = {
   id: string;
@@ -353,8 +374,8 @@ export const contact: {
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Al+Abeir+Shop+6+Jumeirah+Village+Circle+Dubai",
   hours: ["Mon — Sat · 10:00 — 10:00", "Sunday · By appointment"],
-  phone: "+971 50 390 0886",
-  phoneHref: "tel:+971503900886",
+  phone: "+971 55 876 8357",
+  phoneHref: "tel:+971558768357",
   instagram: "@dimera.beauty",
   instagramUrl: "https://www.instagram.com/dimera.beauty",
 };

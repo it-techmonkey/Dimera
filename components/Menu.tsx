@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { priceMenu } from "@/lib/data";
+import { launchOffer, offerPrice, priceMenu } from "@/lib/data";
 import Price from "./Price";
 import Reveal from "./Reveal";
 
@@ -87,8 +87,7 @@ export default function Menu({ onBook }: { onBook: (id: string) => void }) {
           className="mt-8 border-t border-border lg:mt-10"
         >
           {group.items.map((item) => {
-            const onOffer =
-              !!item.comparePrice && item.comparePrice !== item.price;
+            const onOffer = !!offerPrice(item.price);
             return (
               <li key={item.id} className="border-b border-border">
                 <button
@@ -101,7 +100,7 @@ export default function Menu({ onBook }: { onBook: (id: string) => void }) {
                     </span>
                     {onOffer && (
                       <span className="ml-3 inline-block translate-y-[-2px] bg-accent/15 px-2 py-0.5 align-middle font-body text-[9px] uppercase tracking-luxe text-accent-strong">
-                        Launch
+                        {launchOffer.percent}% off
                       </span>
                     )}
                   </span>

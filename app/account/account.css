@@ -415,26 +415,96 @@
   font-size: 26px;
 }
 
-.acct-rules {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+.acct-rewards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 760px;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.acct-rules li {
-  padding: 4px 12px;
+.acct-reward {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  font-size: 13px;
+  background: transparent;
 }
 
-.acct-rules li.is-done {
+.acct-reward-visit {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.acct-reward strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.acct-reward-state {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.acct-reward.is-next {
+  border-color: var(--bronze);
+  border-style: dashed;
+}
+
+.acct-reward.is-next .acct-reward-state {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.acct-reward.is-earned {
   border-color: var(--champagne);
   background: #f1e2c4;
   color: #6b4a14;
+}
+
+.acct-reward.is-earned .acct-reward-state {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.acct-how {
+  list-style: decimal;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 1.3em;
+  max-width: 760px;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .acct-rewards {
+    grid-template-columns: 1fr;
+  }
+
+  .acct-reward {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .acct-reward-visit {
+    grid-column: 1;
+  }
+
+  .acct-reward strong {
+    grid-column: 1;
+  }
+
+  .acct-reward-state {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 /* The card itself. */
@@ -553,11 +623,20 @@
   list-style: none;
 }
 
+.lc-slot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
 .lc-stamp {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1 / 1.08;
+  width: 100%;
+  aspect-ratio: 1;
   border: 2px solid #c9a566;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fbefe5, #f1dccd 70%);
@@ -570,38 +649,49 @@
 
 .lc-num {
   font-family: var(--font-display);
-  font-size: clamp(11px, 3.2vw, 30px);
+  font-size: clamp(12px, 3.2vw, 30px);
 }
 
-.lc-reward {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  line-height: 1.05;
+.lc-pct {
   font-family: var(--font-display);
-  text-align: center;
-}
-
-.lc-reward b {
-  font-size: clamp(9px, 2.6vw, 28px);
+  font-size: clamp(10px, 2.7vw, 26px);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.lc-reward small {
-  font-family: var(--font-ui);
-  font-size: clamp(5px, 1.4vw, 13px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
+/* Reward stamps stand out: darker fill and a double ring. */
 .lc-stamp.is-reward {
-  background: radial-gradient(circle at 35% 30%, #f3d7bd, #e8c4a2 75%);
+  border-color: #a8773a;
+  background: radial-gradient(circle at 35% 30%, #f3d7bd, #e3b98f 78%);
+  box-shadow:
+    0 0 0 3px #f1dfd2,
+    0 0 0 4.5px #c9a566,
+    0 3px 6px rgb(120 80 50 / 0.25);
+}
+
+/* The next stamp to be earned. */
+.lc-stamp.is-next {
+  border-style: dashed;
+  border-color: #84684c;
+  animation: lc-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes lc-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(185 138 74 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-stamp.is-next {
+    animation: none;
+  }
 }
 
 .lc-gift {
-  width: clamp(10px, 3.2vw, 34px);
-  height: clamp(10px, 3.2vw, 34px);
+  width: 52%;
+  height: 52%;
 }
 
 /* A completed visit: stamped in gold. */
@@ -615,6 +705,13 @@
     0 2px 5px rgb(120 80 50 / 0.3);
 }
 
+.lc-stamp.is-stamped.is-reward {
+  box-shadow:
+    0 0 0 3px #f1dfd2,
+    0 0 0 4.5px #b98a4a,
+    0 3px 6px rgb(120 80 50 / 0.3);
+}
+
 .lc-check {
   width: 52%;
   height: 52%;
@@ -622,14 +719,30 @@
 
 .lc-tick {
   position: absolute;
-  right: -3%;
-  bottom: -3%;
+  right: -6%;
+  bottom: -6%;
   width: 34%;
   height: 34%;
-  padding: 12%;
+  padding: 7%;
   border-radius: 50%;
   background: #7a4f22;
   color: #fff;
+}
+
+/* The label under a stamp: "OFF", "Free service" or "Next". */
+.lc-cap {
+  min-height: 1.2em;
+  font-size: clamp(7px, 1.5vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  color: #84684c;
+}
+
+.lc-cap.has-reward {
+  color: #7a4f22;
 }
 
 /* Phones: two rows of five, so the labels stay readable. */
@@ -656,24 +769,19 @@
 
   .lc-stamps {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px 10px;
   }
 
   .lc-num {
     font-size: 22px;
   }
 
-  .lc-reward b {
+  .lc-pct {
     font-size: 19px;
   }
 
-  .lc-reward small {
-    font-size: 9px;
-  }
-
-  .lc-gift {
-    width: 24px;
-    height: 24px;
+  .lc-cap {
+    font-size: 10px;
   }
 
   .lc-title i {
