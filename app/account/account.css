@@ -684,3 +684,28 @@
     padding: 28px 22px;
   }
 }
+
+/* ---------- Privacy / terms pages ---------- */
+
+.legal {
+  gap: 32px;
+}
+
+.legal ul {
+  list-style: disc;
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+
+.legal li {
+  margin-bottom: 6px;
+}
+
+.legal p {
+  margin-bottom: 12px;
+}
+
+.legal .acct-h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}

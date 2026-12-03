@@ -56,7 +56,9 @@ export default async function SignInPage({
         )}
         <p className="acct-fine">
           We use your name and email from Google to find your bookings. We never
-          post anything or see your Google password.
+          post anything or see your Google password. By continuing you agree to our{" "}
+          <Link href="/terms" className="acct-link">Terms</Link> and{" "}
+          <Link href="/privacy" className="acct-link">Privacy Policy</Link>.
         </p>
       </div>
       <Link href="/" className="acct-back">
