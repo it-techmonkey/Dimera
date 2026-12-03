@@ -9,7 +9,7 @@ import {
   type SearchParams,
 } from "@/lib/admin/bookings";
 import { statuses, statusLabels } from "@/lib/bookings";
-import { assigneeChoices } from "@/lib/bookings";
+import { getRoster } from "@/lib/staff";
 
 export const metadata: Metadata = { title: "Bookings" };
 
@@ -20,6 +20,7 @@ export default async function BookingsPage({
 }) {
   const filters = parseFilters(await searchParams);
   const { rows, count, page, pages } = await listBookings(filters);
+  const roster = await getRoster();
 
   const { q, status, stylist, from, to } = filters;
   const params = Object.fromEntries(
@@ -69,7 +70,7 @@ export default async function BookingsPage({
           <span>Assigned to</span>
           <select name="stylist" defaultValue={stylist}>
             <option value="">Everyone</option>
-            {assigneeChoices(true).map((c) => (
+            {roster.choices(true).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
               </option>
@@ -100,7 +101,7 @@ export default async function BookingsPage({
         {count} {count === 1 ? "booking" : "bookings"}
       </p>
       {rows.length > 0 ? (
-        <BookingsTable rows={rows} />
+        <BookingsTable rows={rows} roster={roster} />
       ) : (
         <p className="adm-empty">No bookings match.</p>
       )}

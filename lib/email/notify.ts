@@ -2,6 +2,7 @@ import "server-only";
 import { getSql } from "@/lib/db";
 import type { Booking, Status } from "@/lib/bookings";
 import { isPastSlot, salonToday } from "@/lib/time";
+import { getRoster } from "@/lib/staff";
 import { sendEmail, type SendResult } from "./send";
 import {
   customerEmail,
@@ -82,7 +83,7 @@ export async function emailCustomer(
     await logEvent(b.id, `No ${name} sent: the appointment time has already passed`);
     return "the appointment time has already passed";
   }
-  const message = customerEmail(b, kind, today);
+  const message = customerEmail(b, kind, await getRoster(), today);
   const result: SendResult = await sendEmail({
     to: b.email,
     replyTo: replyTo(),
@@ -106,7 +107,7 @@ export async function notifyNewRequest(b: Booking) {
     const result = await sendEmail({
       to,
       replyTo: b.email ?? undefined,
-      ...salonAlertEmail(b),
+      ...salonAlertEmail(b, await getRoster()),
     });
     if (!result.ok) {
       console.error("[email] salon alert failed:", result.error);

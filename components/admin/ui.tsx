@@ -1,9 +1,8 @@
 import Link from "next/link";
+import type { Roster } from "@/lib/roster";
 import {
   serviceName,
   statusLabels,
-  assigneeName,
-  isAssigned,
   type Booking,
   type Status,
 } from "@/lib/bookings";
@@ -19,11 +18,11 @@ export function StatusBadge({ status }: { status: Status }) {
 }
 
 /** Who a booking is with. Unassigned is flagged so it can't be missed. */
-export function Assignee({ id }: { id: string }) {
-  return isAssigned(id) ? (
-    <span className="adm-who">{assigneeName(id)}</span>
+export function Assignee({ id, roster }: { id: string; roster: Roster }) {
+  return roster.isAssigned(id) ? (
+    <span className="adm-who">{roster.name(id)}</span>
   ) : (
-    <span className="adm-who adm-who-none">{assigneeName(id)}</span>
+    <span className="adm-who adm-who-none">{roster.name(id)}</span>
   );
 }
 
@@ -42,7 +41,13 @@ export function PaymentBadge({ b }: { b: Booking }) {
   return <span className="adm-muted">–</span>;
 }
 
-export function BookingsTable({ rows }: { rows: Booking[] }) {
+export function BookingsTable({
+  rows,
+  roster,
+}: {
+  rows: Booking[];
+  roster: Roster;
+}) {
   return (
     <div className="adm-table-wrap">
       <table className="adm-table">
@@ -70,7 +75,7 @@ export function BookingsTable({ rows }: { rows: Booking[] }) {
               </td>
               <td data-label="Service">{serviceName(b.service)}</td>
               <td data-label="Assigned to">
-                <Assignee id={b.stylist} />
+                <Assignee id={b.stylist} roster={roster} />
               </td>
               <td data-label="Status">
                 <StatusBadge status={b.status} />

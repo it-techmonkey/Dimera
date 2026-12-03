@@ -18,6 +18,8 @@ type Props = {
   today: string;
   /** Show "also mark the visit completed" (a confirmed visit that has happened). */
   canComplete: boolean;
+  /** The loyalty visit and any reward, for staff working out the amount. */
+  loyalty?: string | null;
   compact?: boolean;
 };
 
@@ -32,6 +34,7 @@ export default function PaymentForm({
   hint,
   today,
   canComplete,
+  loyalty,
   compact,
 }: Props) {
   const start = {
@@ -143,6 +146,7 @@ export default function PaymentForm({
       </label>
 
       {hint && !waived && <p className="adm-muted adm-pay-wide">{hint}</p>}
+      {loyalty && <p className="adm-loyalty adm-pay-wide">{loyalty}</p>}
 
       {canComplete && !current && (
         <label className="adm-check adm-pay-wide">

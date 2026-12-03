@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { isAdmin } from "@/lib/admin/auth";
 import { exportBookings, parseFilters } from "@/lib/admin/bookings";
-import { assigneeName, serviceName, statusLabels } from "@/lib/bookings";
+import { serviceName, statusLabels } from "@/lib/bookings";
+import { getRoster } from "@/lib/staff";
 import { csvResponse } from "@/lib/csv";
 import { methodLabels, type PaymentMethod } from "@/lib/payments";
 import { formatTimestamp, salonToday } from "@/lib/time";
@@ -30,12 +31,13 @@ export async function GET(request: NextRequest) {
     "Payment method",
     "Collected on",
   ];
+  const roster = await getRoster();
   const rows = (await exportBookings(filters)).map((b) => [
     b.appointment_date,
     b.appointment_time,
     statusLabels[b.status] ?? b.status,
     serviceName(b.service),
-    assigneeName(b.stylist),
+    roster.name(b.stylist),
     b.name,
     b.phone,
     b.email,

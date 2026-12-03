@@ -12,17 +12,15 @@ import {
   getDiary,
   type SearchParams,
 } from "@/lib/admin/bookings";
-import { artisanIds, toMinutes } from "@/lib/availability";
+import { toMinutes } from "@/lib/availability";
 import {
   serviceName,
   statusLabels,
-  assigneeChoices,
-  assigneeName,
-  isAssigned,
   type Booking,
   type Status,
 } from "@/lib/bookings";
-import { salonCloses, stylists } from "@/lib/data";
+import { salonCloses } from "@/lib/data";
+import { getRoster } from "@/lib/staff";
 import {
   addDays,
   formatDate,
@@ -45,8 +43,10 @@ export default async function CalendarPage({
   const today = salonToday();
   const date = dateParam(params.date) || today;
   const view = firstParam(params.view) === "day" ? "day" : "week";
+  const roster = await getRoster();
   const requested = firstParam(params.stylist);
-  const stylist = stylists.some((s) => s.id === requested) ? requested : "";
+  const stylist =
+    requested === "any" || roster.find(requested) ? requested : "";
 
   const monday = weekStart(date);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -57,7 +57,7 @@ export default async function CalendarPage({
   // ---- Which bookings overlap another booking for the same team member ----
   const clashing = new Set<string>();
   for (const a of shown) {
-    if (!artisanIds.includes(a.stylist)) continue;
+    if (!roster.artisanIds.includes(a.stylist)) continue;
     const aStart = toMinutes(a.appointment_time);
     for (const b of shown) {
       if (a.id >= b.id) continue;
@@ -80,7 +80,7 @@ export default async function CalendarPage({
 
   const toEvent = (b: Booking): GridEvent => {
     const start = toMinutes(b.appointment_time);
-    const who = assigneeName(b.stylist);
+    const who = roster.name(b.stylist);
     return {
       id: b.id,
       start,
@@ -89,8 +89,8 @@ export default async function CalendarPage({
       title: `${b.appointment_time} ${b.name}, ${serviceName(b.service)}, assigned to ${who}, ${statusLabels[b.status]}${clashing.has(b.id) ? ", overlaps another booking" : ""}`,
       lines: [b.name, serviceName(b.service)],
       who,
-      initial: isAssigned(b.stylist) ? who.charAt(0) : "?",
-      assigned: isAssigned(b.stylist),
+      initial: roster.isAssigned(b.stylist) ? who.charAt(0) : "?",
+      assigned: roster.isAssigned(b.stylist),
       className: `adm-ev-${b.status}${clashing.has(b.id) ? " adm-ev-clash" : ""}`,
     };
   };
@@ -137,8 +137,14 @@ export default async function CalendarPage({
     });
   } else {
     const ids = [
-      ...stylists.map((s) => s.id),
-      ...new Set(shown.map((b) => b.stylist).filter((id) => !stylists.some((s) => s.id === id))),
+      "any",
+      ...roster.team.map((s) => s.id),
+      // Anyone else with bookings that day, e.g. someone since made inactive.
+      ...new Set(
+        shown
+          .map((b) => b.stylist)
+          .filter((id) => id !== "any" && !roster.isAssigned(id)),
+      ),
     ].filter((id) => !stylist || id === stylist);
     columns = ids.map((id) => {
       const mine = shown.filter((b) => b.stylist === id);
@@ -149,7 +155,7 @@ export default async function CalendarPage({
         addHref: addHref(date, id),
         header: (
           <div>
-            <strong>{assigneeName(id)}</strong>
+            <strong>{roster.name(id)}</strong>
             <span>
               {mine.length} {mine.length === 1 ? "booking" : "bookings"}
             </span>
@@ -218,7 +224,7 @@ export default async function CalendarPage({
           />
           <select name="stylist" aria-label="Team member" defaultValue={stylist} className="adm-input">
             <option value="">Whole team</option>
-            {assigneeChoices(true).map((c) => (
+            {roster.choices(true).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
               </option>

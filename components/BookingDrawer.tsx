@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { menuItems, priceMenu, stylists, timeSlots } from "@/lib/data";
+import { menuItems, priceMenu, stylists, team, timeSlots } from "@/lib/data";
 import { bookingWindowDays } from "@/lib/availability";
 import { addDays, formatDate, isPastSlot, salonToday } from "@/lib/time";
 import { Check, ChevronLeft, ChevronRight, X } from "./icons";
@@ -92,7 +92,32 @@ export default function BookingDrawer({
   // Free artisans for each start time on the chosen day; null until known.
   const [slots, setSlots] = useState<Record<string, string[]> | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  // Who can be booked. The salon's staff list, as reported with the free times;
+  // until then (or if that fails) the original team.
+  const [teamList, setTeamList] = useState<{ id: string; name: string }[] | null>(null);
   const slotRequest = useRef(0);
+  // The signed-in customer, if any, so their details can be filled in.
+  const [me, setMe] = useState<{ name: string; email: string; phone: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d?.signedIn) return;
+        setMe({ name: d.name, email: d.email, phone: d.phone });
+        // Fill only what is still empty, so nothing already typed is lost.
+        setForm((f) => ({
+          ...f,
+          name: f.name || d.name,
+          email: f.email || d.email,
+          phone: f.phone || d.phone,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   // Which opening of the drawer is showing, so a slow reply to an earlier one
   // can't change it.
   const currentOpen = useRef(openCount);
@@ -107,7 +132,13 @@ export default function BookingDrawer({
   if (seenOpen !== openCount) {
     setSeenOpen(openCount);
     setStep(presetService ? 1 : 0);
-    setForm({ ...emptyForm, service: presetService ?? "" });
+    setForm({
+      ...emptyForm,
+      service: presetService ?? "",
+      name: me?.name ?? "",
+      email: me?.email ?? "",
+      phone: me?.phone ?? "",
+    });
     setTouched({});
     setSubmitting(false);
     setDone(false);
@@ -153,9 +184,13 @@ export default function BookingDrawer({
         `/api/availability?date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`,
       );
       if (!res.ok) throw new Error("unavailable");
-      const data: { slots: Record<string, string[]> } = await res.json();
+      const data: {
+        slots: Record<string, string[]>;
+        team?: { id: string; name: string }[];
+      } = await res.json();
       if (request !== slotRequest.current) return;
       setSlots(data.slots);
+      if (data.team) setTeamList(data.team);
       // Let go of a time, or an artisan, that is no longer free.
       setForm((f) => {
         const free = data.slots[f.appointment_time];
@@ -354,6 +389,18 @@ export default function BookingDrawer({
               {form.appointment_time} is your preferred appointment{firstName ? `, ${firstName}` : ""}.
               A salon team member must review the request before it is confirmed.
             </p>
+            {me ? (
+              <a href="/account" className="mt-6 font-body text-[11px] uppercase tracking-luxe text-accent-strong underline underline-offset-4">
+                See it in my account
+              </a>
+            ) : (
+              <p className="mt-6 font-body text-xs font-light leading-relaxed text-muted-foreground">
+                Want to track your bookings and collect loyalty rewards?{" "}
+                <a href="/account/signin" className="text-accent-strong underline underline-offset-4">
+                  Sign in with Google
+                </a>
+              </p>
+            )}
             <button
               onClick={closeAndReset}
               className="mt-10 border border-foreground/30 px-8 py-3 font-body text-[11px] uppercase tracking-luxe text-foreground transition-colors hover:bg-foreground hover:text-background"
@@ -524,7 +571,10 @@ export default function BookingDrawer({
 
               {step === 2 && (
                 <div className="grid grid-cols-1 gap-2">
-                  {stylists
+                  {[
+                    stylists[0],
+                    ...(teamList ?? team).map((t) => ({ ...t, role: "Dimera team" })),
+                  ]
                     .filter(
                       (s) =>
                         s.id === "any" ||

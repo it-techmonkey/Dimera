@@ -14,6 +14,7 @@ export default function Header({ onReserve, passedHero }: { onReserve: () => voi
           {navLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
         </nav>
         <div className="header-actions">
+          <a className="header-account" href="/account">Account</a>
           <button className="header-reserve" type="button" onClick={onReserve}>Reserve <span aria-hidden="true">↗</span></button>
           <button
             type="button"
@@ -27,6 +28,7 @@ export default function Header({ onReserve, passedHero }: { onReserve: () => voi
         {menuOpen && (
           <div id="mobile-navigation" className="mobile-navigation">
             {navLinks.map((link) => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}<span aria-hidden="true">↗</span></a>)}
+            <a href="/account">My account<span aria-hidden="true">↗</span></a>
           </div>
         )}
       </header>

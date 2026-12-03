@@ -2,6 +2,8 @@ import "server-only";
 import { bookingColumns, getSql } from "@/lib/db";
 import { isStatus, type Booking, type Status } from "@/lib/bookings";
 import { checkSlot, toMinutes } from "@/lib/availability";
+import { getRoster } from "@/lib/staff";
+import { commissionRateFor, commissionStaffFor } from "./commission";
 import { cleanText, shorten } from "@/lib/text";
 import { addDays, isRealDate, salonToday } from "@/lib/time";
 import { requireAdmin } from "./auth";
@@ -193,6 +195,7 @@ export async function findConflicts(slot: Slot, exceptId: string | null) {
     slot.stylist,
     start,
     start + slot.duration_min,
+    (await getRoster()).artisanIds,
   );
   return {
     clashes: rows.filter((r) => check.clashes.some((c) => c.id === r.id)),
@@ -329,6 +332,7 @@ export async function updateBooking(
   id: string,
   b: BookingInput,
   message: string,
+  category: string,
 ) {
   const sql = await adminSql();
   const rows = await sql`
@@ -338,6 +342,10 @@ export async function updateBooking(
         appointment_date = ${b.appointment_date}::date,
         appointment_time = ${b.appointment_time}, duration_min = ${b.duration_min}::int,
         name = ${b.name}, email = ${b.email}, phone = ${b.phone}, notes = ${b.notes},
+        commission_staff = CASE WHEN payment_amount IS NULL THEN NULL
+          ELSE ${commissionStaffFor(sql, b.stylist)} END,
+        commission_rate = CASE WHEN payment_amount IS NULL THEN NULL
+          ELSE ${commissionRateFor(sql, b.stylist, category)} END,
         -- A new time deserves a new reminder.
         reminder_sent_at = CASE
           WHEN appointment_date = ${b.appointment_date}::date
@@ -356,11 +364,16 @@ export async function assignBooking(
   from: string,
   to: string,
   message: string,
+  category: string,
 ) {
   const sql = await adminSql();
   const rows = await sql`
     WITH changed AS (
-      UPDATE reservations SET stylist = ${to}
+      UPDATE reservations SET stylist = ${to},
+        commission_staff = CASE WHEN payment_amount IS NULL THEN NULL
+          ELSE ${commissionStaffFor(sql, to)} END,
+        commission_rate = CASE WHEN payment_amount IS NULL THEN NULL
+          ELSE ${commissionRateFor(sql, to, category)} END
       WHERE id = ${id}::uuid AND stylist = ${from} RETURNING id
     )
     INSERT INTO reservation_events (reservation_id, message)

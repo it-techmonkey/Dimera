@@ -2,6 +2,7 @@ import "server-only";
 import { bookingColumns, getSql } from "@/lib/db";
 import type { Booking } from "@/lib/bookings";
 import { monthRange, salonNow, salonToday, weekStart } from "@/lib/time";
+import { commissionRateFor, commissionStaffFor } from "./commission";
 import { requireAdmin } from "./auth";
 
 async function adminSql() {
@@ -108,13 +109,16 @@ export async function savePayment(
   expected: string | null,
   p: Payment,
   message: string,
+  category: string,
 ) {
   const sql = await adminSql();
   const rows = await sql`
     WITH changed AS (
       UPDATE reservations
       SET payment_amount = ${p.amount}::numeric, payment_method = ${p.method},
-          paid_on = ${p.paid_on}::date
+          paid_on = ${p.paid_on}::date,
+          commission_staff = ${commissionStaffFor(sql, sql`reservations.stylist`)},
+          commission_rate = ${commissionRateFor(sql, sql`reservations.stylist`, category)}
       WHERE id = ${id}::uuid AND status IN ('confirmed', 'completed', 'no_show')
         AND payment_amount IS NOT DISTINCT FROM ${expected}::numeric
       RETURNING id
@@ -129,7 +133,8 @@ export async function clearPayment(id: string, expected: string, message: string
   const rows = await sql`
     WITH changed AS (
       UPDATE reservations
-      SET payment_amount = NULL, payment_method = NULL, paid_on = NULL
+      SET payment_amount = NULL, payment_method = NULL, paid_on = NULL,
+          commission_staff = NULL, commission_rate = NULL
       WHERE id = ${id}::uuid AND payment_amount = ${expected}::numeric
       RETURNING id
     )

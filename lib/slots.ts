@@ -6,6 +6,7 @@ import {
   toMinutes,
   type Block,
 } from "@/lib/availability";
+import { getRoster } from "@/lib/staff";
 
 type Sql = ReturnType<typeof getSql>;
 
@@ -53,6 +54,8 @@ export type NewRequest = {
   email: string;
   phone: string;
   notes: string | null;
+  /** The signed-in customer making the booking, if any. */
+  customerId?: string | null;
 };
 
 /** How long to keep trying while other customers book the same day. */
@@ -73,13 +76,15 @@ const GIVE_UP_AFTER_MS = 8000;
 export async function insertIfFree(r: NewRequest): Promise<string | null> {
   const sql = getSql();
   const start = toMinutes(r.time);
+  const artisans = (await getRoster()).artisanIds;
 
   const giveUpAt = Date.now() + GIVE_UP_AFTER_MS;
   let day = parseDay(await dayQuery(sql, r.date));
 
   do {
     const { version, blocks } = day;
-    if (!checkSlot(blocks, r.stylist, start, start + r.minutes).ok) return null;
+    if (!checkSlot(blocks, r.stylist, start, start + r.minutes, artisans).ok)
+      return null;
 
     // Taking the lock is its own statement, so the insert gets a fresh snapshot
     // that includes whatever the previous holder committed. The setting passes
@@ -93,9 +98,9 @@ export async function insertIfFree(r: NewRequest): Promise<string | null> {
       sql`
         INSERT INTO reservations
           (service, stylist, appointment_date, appointment_time, duration_min,
-           name, email, phone, notes)
+           name, email, phone, notes, customer_id)
         SELECT ${r.service}, ${r.stylist}, ${r.date}::date, ${r.time}, ${r.minutes}::int,
-               ${r.name}, ${r.email}, ${r.phone}, ${r.notes}
+               ${r.name}, ${r.email}, ${r.phone}, ${r.notes}, ${r.customerId ?? null}::uuid
         WHERE current_setting('dimera.day_locked') = 'true'
           AND (${dayVersion(sql, r.date)}) = ${version}::text
         RETURNING id`,
@@ -114,6 +119,7 @@ export async function freeArtisansByTime(
   minutes: number,
   times: readonly string[],
   isClosed: (time: string) => boolean,
+  artisans: string[],
 ) {
   const { blocks } = parseDay(await dayQuery(getSql(), date));
   return Object.fromEntries(
@@ -121,7 +127,7 @@ export async function freeArtisansByTime(
       const start = toMinutes(time);
       return [
         time,
-        isClosed(time) ? [] : freeArtisans(blocks, start, start + minutes),
+        isClosed(time) ? [] : freeArtisans(blocks, start, start + minutes, artisans),
       ];
     }),
   );

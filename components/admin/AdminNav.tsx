@@ -9,6 +9,9 @@ const links = [
   { href: "/admin/bookings", label: "Bookings" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/attendance", label: "Attendance" },
+  { href: "/admin/commission", label: "Commission" },
+  { href: "/admin/staff", label: "Staff" },
 ];
 
 export default function AdminNav({

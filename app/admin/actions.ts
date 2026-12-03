@@ -15,8 +15,6 @@ import {
   type BookingInput,
 } from "@/lib/admin/bookings";
 import {
-  assigneeName,
-  isAssigned,
   isStatus,
   nextStatuses,
   serviceName,
@@ -24,7 +22,9 @@ import {
   type Booking,
 } from "@/lib/bookings";
 import { fromMinutes, toMinutes } from "@/lib/availability";
-import { menuItems, serviceDuration, stylists, team } from "@/lib/data";
+import { menuItems, serviceDuration } from "@/lib/data";
+import { getRoster } from "@/lib/staff";
+import type { Roster } from "@/lib/roster";
 import { emailCustomer, kindForChange, kindForStatus } from "@/lib/email/notify";
 import {
   clearPayment,
@@ -37,6 +37,7 @@ import {
   methodLabels,
   parseAmount,
 } from "@/lib/payments";
+import { serviceCategory } from "@/lib/commission";
 import { cleanText } from "@/lib/text";
 import { formatShortDate, isRealDate, salonToday } from "@/lib/time";
 
@@ -79,10 +80,11 @@ async function clashMessage(
   id: string | null,
 ) {
   const { clashes, full } = await findConflicts(slot, id);
+  const roster = await getRoster();
   const when = formatShortDate(slot.appointment_date);
   const [clash] = clashes;
   if (clash)
-    return `${assigneeName(slot.stylist)} is already booked ${clash.appointment_time}–${fromMinutes(toMinutes(clash.appointment_time) + clash.duration_min)} on ${when} (${clash.name}, ${serviceName(clash.service)}).`;
+    return `${roster.name(slot.stylist)} is already booked ${clash.appointment_time}–${fromMinutes(toMinutes(clash.appointment_time) + clash.duration_min)} on ${when} (${clash.name}, ${serviceName(clash.service)}).`;
   if (full)
     return `There aren't enough free team members between ${slot.appointment_time} and ${fromMinutes(toMinutes(slot.appointment_time) + slot.duration_min)} on ${when} to cover every booking.`;
   return null;
@@ -142,7 +144,7 @@ export async function setStatusAction(
         error: `${formatAed(booking.payment_amount)} is recorded as collected for this booking. Remove the payment first (refund the customer if needed).`,
       };
     // The customer's confirmation names who they will see.
-    if (to === "confirmed" && !isAssigned(booking.stylist))
+    if (to === "confirmed" && !(await getRoster()).isAssigned(booking.stylist))
       return { error: NEEDS_PERSON };
     // Confirming, or bringing a closed booking back, takes the artisan's time again.
     const holds = (status: string) => status === "pending" || status === "confirmed";
@@ -176,6 +178,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function readBooking(
   form: FormData,
   current: Booking | null,
+  roster: Roster,
 ): BookingInput | { error: string } {
   const text = (key: string) => {
     const value = form.get(key);
@@ -207,7 +210,8 @@ function readBooking(
     return { error: "Please choose a service." };
   if (
     input.stylist !== current?.stylist &&
-    !stylists.some((s) => s.id === input.stylist)
+    input.stylist !== "any" &&
+    !roster.isAssigned(input.stylist)
   )
     return { error: "Please choose a team member." };
   // Past dates are allowed so the salon can record walk-ins afterwards.
@@ -230,7 +234,7 @@ function readBooking(
 }
 
 /** A readable summary of an edit for the booking's history. */
-function describeChanges(before: Booking, after: BookingInput) {
+function describeChanges(before: Booking, after: BookingInput, roster: Roster) {
   const slot = (b: BookingInput) =>
     `${formatShortDate(b.appointment_date)} ${b.appointment_time}`;
   const changes: string[] = [];
@@ -238,7 +242,7 @@ function describeChanges(before: Booking, after: BookingInput) {
     changes.push(`Rescheduled: ${slot(before)} → ${slot(after)}`);
   if (before.stylist !== after.stylist)
     changes.push(
-      `Assigned to: ${assigneeName(before.stylist)} → ${assigneeName(after.stylist)}`,
+      `Assigned to: ${roster.name(before.stylist)} → ${roster.name(after.stylist)}`,
     );
   if (before.service !== after.service)
     changes.push(
@@ -268,13 +272,14 @@ export async function saveBookingAction(
     const current = id === null ? null : await getBooking(String(id));
     if (id !== null && !current) return { error: GONE };
 
-    const input = readBooking(form, current);
+    const roster = await getRoster();
+    const input = readBooking(form, current, roster);
     if ("error" in input) return input;
 
     const newStatus = form.get("status") === "pending" ? "pending" : "confirmed";
     const status = current?.status ?? newStatus;
     // A confirmed booking always has someone to do it.
-    if (status === "confirmed" && !isAssigned(input.stylist))
+    if (status === "confirmed" && !roster.isAssigned(input.stylist))
       return { error: NEEDS_PERSON };
     const slotChanged =
       !current ||
@@ -313,8 +318,8 @@ export async function saveBookingAction(
         );
       return { id: created };
     }
-    const message = describeChanges(current, input);
-    if (message && !(await updateBooking(current.id, input, message)))
+    const message = describeChanges(current, input, roster);
+    if (message && !(await updateBooking(current.id, input, message, serviceCategory(input.service))))
       return { error: GONE };
     const moved =
       current.appointment_date !== input.appointment_date ||
@@ -399,14 +404,15 @@ export async function assignAction(
   const result = await attempt(async () => {
     const booking = await getBooking(String(id));
     if (!booking) return { error: GONE };
+    const roster = await getRoster();
     // Anyone can be un-assigned only while the request is still new.
     const allowed =
-      team.some((t) => t.id === to) ||
+      roster.isAssigned(to) ||
       (to === "any" && booking.status === "pending");
     if (!allowed) return { error: "Please choose a team member." };
     if (booking.stylist !== from)
       return {
-        error: `This booking is now with ${assigneeName(booking.stylist)}. The page has been refreshed.`,
+        error: `This booking is now with ${roster.name(booking.stylist)}. The page has been refreshed.`,
       };
     if (to === from) return { ok: true };
 
@@ -419,11 +425,11 @@ export async function assignAction(
 
     const message =
       from === "any"
-        ? `Assigned to ${assigneeName(to)}`
+        ? `Assigned to ${roster.name(to)}`
         : to === "any"
-          ? `Taken off ${assigneeName(from)}, now unassigned`
-          : `Reassigned: ${assigneeName(from)} → ${assigneeName(to)}`;
-    if (!(await assignBooking(booking.id, from, to, message)))
+          ? `Taken off ${roster.name(from)}, now unassigned`
+          : `Reassigned: ${roster.name(from)} → ${roster.name(to)}`;
+    if (!(await assignBooking(booking.id, from, to, message, serviceCategory(booking.service))))
       return { error: "This booking was just changed elsewhere. Please check it again." };
 
     // A confirmed customer has been told who they'd see: tell them of a change.
@@ -500,7 +506,7 @@ export async function recordPaymentAction(
     const message = had
       ? `Payment changed: ${formatAed(booking.payment_amount)} → ${label}`
       : `Payment recorded: ${label}`;
-    if (!(await savePayment(booking.id, booking.payment_amount, { amount, method, paid_on: paidOn }, message)))
+    if (!(await savePayment(booking.id, booking.payment_amount, { amount, method, paid_on: paidOn }, message, serviceCategory(booking.service))))
       return { error: "This payment was just changed elsewhere. Please check it again." };
 
     // Taking payment for a visit that has happened closes it.

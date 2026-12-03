@@ -6,7 +6,7 @@ import {
   firstParam,
   type SearchParams,
 } from "@/lib/admin/bookings";
-import { stylists } from "@/lib/data";
+import { getRoster } from "@/lib/staff";
 import { salonToday } from "@/lib/time";
 
 export const metadata: Metadata = { title: "New booking" };
@@ -19,12 +19,13 @@ export default async function NewBookingPage({
   await requireAdmin();
   const params = await searchParams;
   const stylist = firstParam(params.stylist);
+  const roster = await getRoster();
 
   // The calendar links here with the chosen slot.
   const defaults = {
     date: dateParam(params.date) || salonToday(),
     time: firstParam(params.time).slice(0, 5),
-    stylist: stylists.some((s) => s.id === stylist) ? stylist : "any",
+    stylist: roster.isAssigned(stylist) ? stylist : "any",
   };
 
   return (
@@ -34,6 +35,9 @@ export default async function NewBookingPage({
         key={JSON.stringify(defaults)}
         booking={null}
         defaults={defaults}
+        team={roster.choices(true)}
+        stylistLabel={roster.name(defaults.stylist)}
+        stylistAssigned={roster.isAssigned(defaults.stylist)}
       />
     </>
   );

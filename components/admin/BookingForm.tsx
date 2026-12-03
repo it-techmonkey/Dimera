@@ -3,13 +3,7 @@
 import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { saveBookingAction } from "@/app/admin/actions";
-import {
-  assigneeChoices,
-  assigneeName,
-  isAssigned,
-  serviceName,
-  type Booking,
-} from "@/lib/bookings";
+import { serviceName, type Booking } from "@/lib/bookings";
 import {
   menuItems,
   priceMenu,
@@ -21,9 +15,20 @@ type Props = {
   /** The booking to edit, or null to add a new one. */
   booking: Booking | null;
   defaults?: { date: string; time: string; stylist: string };
+  /** Who can be chosen, with "Unassigned" first. */
+  team: { id: string; label: string }[];
+  /** The current person's name, and whether they can still be chosen. */
+  stylistLabel: string;
+  stylistAssigned: boolean;
 };
 
-export default function BookingForm({ booking, defaults }: Props) {
+export default function BookingForm({
+  booking,
+  defaults,
+  team,
+  stylistLabel,
+  stylistAssigned,
+}: Props) {
   const [state, save, pending] = useActionState(
     saveBookingAction.bind(null, booking?.id ?? null),
     {},
@@ -125,12 +130,12 @@ export default function BookingForm({ booking, defaults }: Props) {
           <span>Assigned to</span>
           <select name="stylist" defaultValue={stylist}>
             {/* A former team member can stay on an old booking, but not be picked. */}
-            {stylist !== "any" && !isAssigned(stylist) && (
+            {stylist !== "any" && !stylistAssigned && (
               <option value={stylist} disabled>
-                {assigneeName(stylist)}: choose someone else
+                {stylistLabel}: choose someone else
               </option>
             )}
-            {assigneeChoices(true).map((c) => (
+            {team.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.id === "any" ? "Unassigned (needed before confirming)" : c.label}
               </option>

@@ -1,8 +1,6 @@
 import "server-only";
+import type { Roster } from "@/lib/roster";
 import {
-  assigneeName,
-  customerFacingName,
-  isAssigned,
   serviceName,
   type Booking,
 } from "@/lib/bookings";
@@ -53,7 +51,11 @@ const firstName = (b: Booking) => b.name.trim().split(/\s+/)[0] || "there";
 
 const longDate = formatShortDate;
 
-function bookingRows(b: Booking, audience: "customer" | "salon"): Row[] {
+function bookingRows(
+  b: Booking,
+  audience: "customer" | "salon",
+  roster: Roster,
+): Row[] {
   const price = menuItems.find((s) => s.id === b.service)?.price;
   const service = price
     ? `${serviceName(b.service)} (${formatPrice(price)})`
@@ -63,11 +65,11 @@ function bookingRows(b: Booking, audience: "customer" | "salon"): Row[] {
     ["Date", longDate(b.appointment_date)],
     ["Time", `${b.appointment_time} (Dubai time)`],
     audience === "customer"
-      ? ["Your team member", customerFacingName(b.stylist)]
+      ? ["Your team member", roster.customerName(b.stylist)]
       : [
           "Assigned to",
-          isAssigned(b.stylist)
-            ? `${assigneeName(b.stylist)} (the customer asked for them)`
+          roster.isAssigned(b.stylist)
+            ? `${roster.name(b.stylist)} (the customer asked for them)`
             : "Nobody yet: the customer has no preference",
         ],
   ];
@@ -80,7 +82,7 @@ const where = (): Row => [
 ];
 
 /** A calendar entry as long as the treatment. */
-function calendarLink(b: Booking) {
+export function calendarLink(b: Booking) {
   const stamp = (time: string) =>
     `${b.appointment_date.replaceAll("-", "")}T${time.replace(":", "")}00`;
   // Kept within the day, so a late visit can't end before it starts.
@@ -170,13 +172,13 @@ ${c.closing ? `<tr><td style="padding:18px 32px 0">${escape(c.closing)}</td></tr
 }
 
 /** The email to the salon when a customer asks for an appointment. */
-export function salonAlertEmail(b: Booking) {
+export function salonAlertEmail(b: Booking, roster: Roster) {
   const phone = b.phone.replace(/[^\d+]/g, "");
   const rows: Row[] = [
     ["Customer", b.name],
     ["Phone", b.phone, `tel:${phone}`],
     ["Email", b.email ?? "Not given", b.email ? `mailto:${encodeURIComponent(b.email).replace("%40", "@")}` : undefined],
-    ...bookingRows(b, "salon"),
+    ...bookingRows(b, "salon", roster),
     ["Their notes", b.notes || "None"],
   ];
   return render({
@@ -185,25 +187,30 @@ export function salonAlertEmail(b: Booking) {
     heading: "New booking request",
     paragraphs: [
       `${b.name} has asked for an appointment. It stays pending until you confirm or decline it.`,
-      ...(isAssigned(b.stylist)
+      ...(roster.isAssigned(b.stylist)
         ? []
         : ["Open the dashboard to choose which team member will do it, then confirm."]),
     ],
     rows,
     button: {
-      label: isAssigned(b.stylist) ? "Review in the dashboard" : "Assign and review",
+      label: roster.isAssigned(b.stylist) ? "Review in the dashboard" : "Assign and review",
       url: `${siteUrl()}/admin/bookings/${b.id}`,
     },
     closing: "Replying to this email writes to the customer.",
   });
 }
 
-export function customerEmail(b: Booking, kind: EmailKind, today?: string) {
+export function customerEmail(
+  b: Booking,
+  kind: EmailKind,
+  roster: Roster,
+  today?: string,
+) {
   const hello = `Hello ${firstName(b)},`;
-  const rows = [...bookingRows(b, "customer"), where()];
+  const rows = [...bookingRows(b, "customer", roster), where()];
   const directions = { label: "Get directions", url: contact.mapsUrl };
   const calendar = { label: "Add to Google Calendar", url: calendarLink(b) };
-  const visit = `${serviceName(b.service)}${isAssigned(b.stylist) ? ` with ${assigneeName(b.stylist)}` : ""} on ${longDate(b.appointment_date)} at ${b.appointment_time}`;
+  const visit = `${serviceName(b.service)}${roster.isAssigned(b.stylist) ? ` with ${roster.name(b.stylist)}` : ""} on ${longDate(b.appointment_date)} at ${b.appointment_time}`;
 
   switch (kind) {
     case "received":

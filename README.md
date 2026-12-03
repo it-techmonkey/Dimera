@@ -27,6 +27,27 @@ that changes `scripts/setup-db.mjs`.
   way when adding more: layouts alone don't protect data.
 - Booking statuses and the allowed moves between them are in `lib/bookings.ts`.
 
+## Staff, attendance and commission
+
+- **Staff** (Admin → Staff) is the one list of people. Add an employee with their
+  details, weekly day off and commission rates. People who "take appointments"
+  appear on the calendar, in the assign menus and on the customer booking form,
+  and booking capacity follows the list. Staff are switched off, never deleted;
+  someone with upcoming bookings can't be switched off until those are moved.
+  The three original people are created by `npm run db:setup`.
+- **Attendance** (Admin → Attendance): a daily sheet (present, late, half day,
+  absent, on leave, day off, with check-in/out times and notes), a month grid with
+  a summary and hours, and a CSV export. Bookings given to someone who is away
+  are flagged on the sheet, the booking page and the Overview.
+- **Commission** (Admin → Commission): each payment saves who earned it and at
+  what rate (their default, or their rate for that type of treatment), so changing
+  a rate never changes past months. Monthly overview and per-person statement
+  (printable, CSV), plus payouts so the salon can see what is still owed. Money
+  collected on a visit nobody was assigned to earns no commission.
+- If the staff list can't be read, the site falls back to the original three
+  people so customers can still book.
+- Needs `npm run db:setup` (adds the staff, attendance and payout tables).
+
 ## Payments
 
 - Admin → **Payments**. Staff record what was collected for a visit: the amount
@@ -93,3 +114,24 @@ Sent through [Resend](https://resend.com), using the settings in `.env.example`.
 - Every email, or failure, is listed in the booking's history. If email is down,
   bookings still save and the dashboard shows a banner.
 - Without `RESEND_API_KEY` and `EMAIL_FROM` nothing is sent.
+
+## Customer accounts and loyalty card
+
+Customers sign in with Google at `/account` (an **Account** link sits in the site header). There they see their loyalty card, upcoming appointments, past visits and a phone number they can save.
+
+**Setup (one time):**
+
+1. Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* → type *Web application*.
+2. Add these *Authorized redirect URIs*: `https://www.dimerabeauty.com/api/auth/google/callback` (and `http://localhost:3000/api/auth/google/callback` for local testing).
+3. Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Vercel env vars), redeploy.
+4. Run `npm run db:setup` once (adds the `customers` table; safe to repeat).
+
+Without the two variables the sign-in page says sign-in is not available yet and nothing else breaks.
+
+**How it works**
+
+- Sign-in uses the OAuth authorization-code flow with PKCE, `state` and `nonce`. Only Google accounts with a *verified* email are accepted. The session is a signed, http-only cookie (30 days) using `SESSION_SECRET`.
+- A booking belongs to an account when it was made while signed in, **or** when its email matches the account's verified Google email. So earlier bookings appear automatically.
+- Customers cannot cancel or reschedule online; the page tells them to call the salon.
+
+**Loyalty card:** 10 stamps per card, one per *completed* visit. The 3rd visit earns 15% off, the 6th 30% off, the 10th a free service; after the 10th a new card starts. The salon applies the reward by hand: the admin booking page and the Payments page show "their 3rd visit, 15% off" so the right amount is entered. The rules live in `lib/loyalty.ts`.

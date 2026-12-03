@@ -4,10 +4,9 @@ import AssignControl from "@/components/admin/AssignControl";
 import StatusActions from "@/components/admin/StatusActions";
 import { Assignee, StatusBadge } from "@/components/admin/ui";
 import { getOverview } from "@/lib/admin/bookings";
+import { getAbsenceConflicts } from "@/lib/admin/attendance";
+import { getRoster } from "@/lib/staff";
 import {
-  assigneeChoices,
-  assigneeName,
-  isAssigned,
   nextStatuses,
   serviceName,
 } from "@/lib/bookings";
@@ -20,6 +19,8 @@ import {
 
 export default async function OverviewPage() {
   const { today, stats, pending, schedule } = await getOverview();
+  const roster = await getRoster();
+  const away = await getAbsenceConflicts(today);
 
   const cards = [
     {
@@ -48,6 +49,18 @@ export default async function OverviewPage() {
     <>
       <AutoRefresh />
       <h1 className="adm-title">{formatDate(today)}</h1>
+
+      {away.length > 0 && (
+        <div role="status" className="adm-alert adm-alert-warn">
+          <p>
+            {away.length} {away.length === 1 ? "booking today is" : "bookings today are"} given
+            to someone who is away: {[...new Set(away.map((b) => roster.name(b.stylist)))].join(", ")}.{" "}
+            <Link href={`/admin/attendance?date=${today}`} className="adm-link">
+              See attendance
+            </Link>
+          </p>
+        </div>
+      )}
 
       <ul className="adm-stats">
         {cards.map((card) => (
@@ -85,15 +98,15 @@ export default async function OverviewPage() {
                 <AssignControl
                   id={b.id}
                   current={b.stylist}
-                  currentLabel={assigneeName(b.stylist)}
+                  currentLabel={roster.name(b.stylist)}
                   canUnassign
-                  team={assigneeChoices(false)}
+                  team={roster.choices(false)}
                 />
                 <StatusActions
                   id={b.id}
                   status={b.status}
                   options={["confirmed", "declined"]}
-                  canConfirm={isAssigned(b.stylist)}
+                  canConfirm={roster.isAssigned(b.stylist)}
                 />
               </li>
             ))}
@@ -120,7 +133,7 @@ export default async function OverviewPage() {
                   <StatusBadge status={b.status} />
                 </div>
                 <p>
-                  {serviceName(b.service)} · <Assignee id={b.stylist} />
+                  {serviceName(b.service)} · <Assignee id={b.stylist} roster={roster} />
                 </p>
                 {b.status === "confirmed" && (
                   <StatusActions

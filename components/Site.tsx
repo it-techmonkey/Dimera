@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import Preloader from "./Preloader";
 import CursorGlow from "./CursorGlow";
@@ -12,6 +12,7 @@ import Experience from "./Experience";
 import Footer from "./Footer";
 import MobileBar from "./MobileBar";
 import BookingDrawer from "./BookingDrawer";
+import { menuItems } from "@/lib/data";
 
 export default function Site() {
   const [open, setOpen] = useState(false);
@@ -25,6 +26,21 @@ export default function Site() {
     setOpenCount((count) => count + 1);
     setOpen(true);
   };
+
+  // Links such as "Book again" arrive as /?service=<id>, or /?reserve=1.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const service = params.get("service");
+    if (!service && params.get("reserve") !== "1") return;
+    window.history.replaceState(null, "", window.location.pathname);
+    // After the page has settled, so the form opens on top of it.
+    // (Not cleared on cleanup: development runs effects twice, and the second
+    // run no longer sees the address.)
+    setTimeout(
+      () => reserve(menuItems.some((m) => m.id === service) ? service : null),
+      400,
+    );
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">

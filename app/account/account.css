@@ -1,0 +1,686 @@
+/* Customer account pages. Everything is prefixed acct- (cards: lc-) so it can't
+   touch the public site's own styles. Colours and fonts come from the site. */
+
+.acct {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.acct p,
+.acct h1,
+.acct h2,
+.acct h3 {
+  margin-top: 0;
+}
+
+.acct h1,
+.acct h2,
+.acct h3 {
+  font-weight: 400;
+}
+
+/* ---------- Frame ---------- */
+
+.acct-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(18px, 4vw, 56px);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.acct-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acct-mark {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.acct-mark span {
+  color: var(--champagne);
+}
+
+.acct-main {
+  display: grid;
+  gap: 44px;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 40px clamp(18px, 4vw, 40px) 72px;
+}
+
+.acct-footer {
+  padding: 24px clamp(18px, 4vw, 56px) 40px;
+  border-top: 1px solid var(--line);
+  color: var(--soft-ink);
+  font-size: 13px;
+  text-align: center;
+}
+
+.acct-eyebrow {
+  margin-bottom: 6px;
+  color: var(--bronze);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.acct-title {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 48px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.acct-h2 {
+  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.acct-muted {
+  color: var(--soft-ink);
+}
+
+.acct-fine {
+  color: var(--soft-ink);
+  font-size: 13px;
+}
+
+.acct-link {
+  border-bottom: 1px solid var(--champagne);
+}
+
+.acct-error {
+  padding: 10px 14px;
+  background: #fbeaea;
+  color: #9b2c2c;
+  font-size: 14px;
+}
+
+/* ---------- Buttons ---------- */
+
+.acct-btn,
+.acct-google,
+.acct-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.acct-btn:hover {
+  background: var(--bronze);
+  border-color: var(--bronze);
+}
+
+.acct-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.acct-btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.acct-btn-ghost:hover {
+  background: var(--paper-deep);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.acct-google {
+  min-height: 52px;
+  width: 100%;
+  border-color: #dadce0;
+  background: #fff;
+  color: #3c4043;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 0.2);
+}
+
+.acct-google:hover {
+  background: #f8f9fa;
+  border-color: #d2d4d7;
+  box-shadow: 0 1px 3px rgb(60 64 67 / 0.35);
+}
+
+.acct-back {
+  border: 0;
+  background: none;
+  color: var(--soft-ink);
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Sign in ---------- */
+
+.acct-center {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  min-height: 100svh;
+  padding: 32px 18px;
+}
+
+.acct-panel {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 440px);
+  padding: 36px 32px;
+  border: 1px solid var(--line-strong);
+  background: #fffdf9;
+}
+
+.acct-panel .acct-title {
+  margin: 0;
+}
+
+.acct-lead {
+  color: var(--soft-ink);
+}
+
+/* ---------- Hello ---------- */
+
+.acct-hello {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.acct-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------- Appointments ---------- */
+
+.acct-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acct-booking {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: start;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  background: #fffdf9;
+}
+
+.acct-date {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 64px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  line-height: 1.1;
+}
+
+.acct-date strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.acct-date span {
+  color: var(--bronze);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.acct-info h3 {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.acct-info p {
+  margin-bottom: 2px;
+  color: var(--soft-ink);
+  font-size: 15px;
+}
+
+.acct-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.acct-status,
+.acct-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.acct-tag {
+  background: var(--paper-deep);
+  color: var(--soft-ink);
+}
+
+.acct-tag-gold {
+  background: #f1e2c4;
+  color: #6b4a14;
+}
+
+.acct-status-wait {
+  background: #fdf1d8;
+  color: #6b4700;
+}
+
+.acct-status-ok {
+  background: #e0f0e4;
+  color: #1f5a34;
+}
+
+.acct-status-done {
+  background: #e3ebf5;
+  color: #28476b;
+}
+
+.acct-status-off {
+  background: #ebe5db;
+  color: #5d554c;
+}
+
+.acct-note {
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.acct-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.acct-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  color: var(--soft-ink);
+}
+
+.acct-empty p {
+  margin: 0;
+}
+
+/* ---------- Details ---------- */
+
+.acct-details {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0 0 6px;
+}
+
+.acct-details dt {
+  color: var(--soft-ink);
+}
+
+.acct-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.acct-form {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin-top: 14px;
+}
+
+.acct-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.acct-form label span {
+  color: var(--soft-ink);
+  font-size: 13px;
+}
+
+.acct-form input {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: #fffdf9;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.acct-form .acct-btn {
+  justify-self: start;
+}
+
+/* ---------- Loyalty ---------- */
+
+.acct-loyalty-text {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.acct-loyalty-text p {
+  margin: 0;
+}
+
+.acct-big {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.acct-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acct-rules li {
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.acct-rules li.is-done {
+  border-color: var(--champagne);
+  background: #f1e2c4;
+  color: #6b4a14;
+}
+
+/* The card itself. */
+
+.lc-wrap {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.lc-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 140% at 20% 0%, #f7e7dc 0%, transparent 55%),
+    linear-gradient(135deg, #f1dfd2, #e9d0c0 62%, #f0dccd);
+  box-shadow:
+    0 16px 34px rgb(120 80 50 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -2px 3px rgb(160 110 70 / 0.12);
+  color: #7c5226;
+}
+
+.lc-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lc-front {
+  aspect-ratio: 2.3 / 1;
+  min-height: 160px;
+}
+
+.lc-front .lc-art {
+  /* The portrait sits on the left, the name on the right. */
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.55));
+}
+
+.lc-brand {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 52%;
+  transform: translateY(-50%);
+  text-align: center;
+}
+
+.lc-name {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8.2vw, 64px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  background: linear-gradient(180deg, #a1713a, #7a4f22);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.lc-sub,
+.lc-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(9px, 2.4vw, 15px);
+  letter-spacing: 0.34em;
+  white-space: nowrap;
+}
+
+.lc-sub i,
+.lc-title i {
+  display: block;
+  width: clamp(14px, 4.5vw, 70px);
+  height: 1px;
+  background: #b98a4a;
+}
+
+.lc-kind {
+  margin-top: clamp(2px, 2vw, 18px);
+  font-size: clamp(10px, 2.6vw, 17px);
+  letter-spacing: 0.4em;
+}
+
+.lc-back {
+  padding: clamp(16px, 3.4vw, 30px) clamp(12px, 3vw, 28px) clamp(18px, 3.6vw, 34px);
+}
+
+.lc-title {
+  position: relative;
+  margin-bottom: clamp(14px, 3.4vw, 34px);
+  font-size: clamp(11px, 2.8vw, 20px);
+  gap: 16px;
+}
+
+.lc-title i {
+  width: clamp(26px, 14vw, 150px);
+}
+
+.lc-stamps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(4px, 1.1vw, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.08;
+  border: 2px solid #c9a566;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbefe5, #f1dccd 70%);
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255 / 0.9),
+    inset 0 -2px 3px rgb(150 100 60 / 0.15),
+    0 2px 4px rgb(120 80 50 / 0.18);
+  color: #6f4a26;
+}
+
+.lc-num {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 3.2vw, 30px);
+}
+
+.lc-reward {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  line-height: 1.05;
+  font-family: var(--font-display);
+  text-align: center;
+}
+
+.lc-reward b {
+  font-size: clamp(9px, 2.6vw, 28px);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.lc-reward small {
+  font-family: var(--font-ui);
+  font-size: clamp(5px, 1.4vw, 13px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lc-stamp.is-reward {
+  background: radial-gradient(circle at 35% 30%, #f3d7bd, #e8c4a2 75%);
+}
+
+.lc-gift {
+  width: clamp(10px, 3.2vw, 34px);
+  height: clamp(10px, 3.2vw, 34px);
+}
+
+/* A completed visit: stamped in gold. */
+.lc-stamp.is-stamped {
+  border-color: #b98a4a;
+  background: radial-gradient(circle at 35% 30%, #ecd29e, #c79b57 72%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255 / 0.6),
+    inset 0 -2px 4px rgb(110 70 20 / 0.3),
+    0 2px 5px rgb(120 80 50 / 0.3);
+}
+
+.lc-check {
+  width: 52%;
+  height: 52%;
+}
+
+.lc-tick {
+  position: absolute;
+  right: -3%;
+  bottom: -3%;
+  width: 34%;
+  height: 34%;
+  padding: 12%;
+  border-radius: 50%;
+  background: #7a4f22;
+  color: #fff;
+}
+
+/* Phones: two rows of five, so the labels stay readable. */
+@media (max-width: 640px) {
+  .acct-booking {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .acct-date {
+    height: 52px;
+  }
+
+  .acct-actions {
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+
+  .lc-front {
+    aspect-ratio: auto;
+    min-height: 170px;
+  }
+
+  .lc-stamps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .lc-num {
+    font-size: 22px;
+  }
+
+  .lc-reward b {
+    font-size: 19px;
+  }
+
+  .lc-reward small {
+    font-size: 9px;
+  }
+
+  .lc-gift {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lc-title i {
+    width: 22px;
+  }
+
+  .acct-panel {
+    padding: 28px 22px;
+  }
+}

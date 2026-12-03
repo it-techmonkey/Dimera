@@ -1,7 +1,4 @@
-import { salonCloses, stylists } from "./data";
-
-/** The real artisans: "any" is a preference, not a person. */
-export const artisanIds = stylists.filter((s) => s.id !== "any").map((s) => s.id);
+import { salonCloses } from "./data";
 
 /** How many days ahead customers can book. */
 export const bookingWindowDays = 365;
@@ -24,8 +21,6 @@ export const runsPastClosing = (time: string, minutes: number) =>
 /** One booking's claim on the day, in minutes since midnight. */
 export type Block = { id?: string; stylist: string; start: number; end: number };
 
-const isArtisan = (id: string) => artisanIds.includes(id);
-
 const overlaps = (a: Block, b: Block) => a.start < b.end && b.start < a.end;
 
 /**
@@ -37,15 +32,15 @@ const overlaps = (a: Block, b: Block) => a.start < b.end && b.start < a.end;
  * be shared out. With a handful of artisans that is never more than a few
  * dozen, however full the day. A visit that fits none of them is set aside.
  */
-function unstaffedVisits(blocks: Block[]): Block[] {
-  const named = artisanIds.map((id) => blocks.filter((b) => b.stylist === id));
+function unstaffedVisits(blocks: Block[], artisans: string[]): Block[] {
+  const named = artisans.map((id) => blocks.filter((b) => b.stylist === id));
   const flexible = blocks
-    .filter((b) => !isArtisan(b.stylist))
+    .filter((b) => !artisans.includes(b.stylist))
     .sort((a, b) => a.start - b.start);
 
   const unstaffed: Block[] = [];
   // Each option is when every artisan finishes their current flexible visit.
-  let options = [artisanIds.map(() => 0)];
+  let options = [artisans.map(() => 0)];
   for (const visit of flexible) {
     const next = new Map<string, number[]>();
     for (const option of options) {
@@ -83,18 +78,24 @@ export function checkSlot(
   stylist: string,
   start: number,
   end: number,
+  artisans: string[],
 ): SlotCheck {
   const visit: Block = { stylist, start, end };
-  const clashes = isArtisan(stylist)
+  const clashes = artisans.includes(stylist)
     ? blocks.filter((b) => b.stylist === stylist && overlaps(b, visit))
     : [];
-  const overbooked = new Set(unstaffedVisits(blocks));
+  const overbooked = new Set(unstaffedVisits(blocks, artisans));
   const staffed = blocks.filter((b) => !overbooked.has(b));
   const full =
-    clashes.length === 0 && unstaffedVisits([...staffed, visit]).length > 0;
+    clashes.length === 0 &&
+    unstaffedVisits([...staffed, visit], artisans).length > 0;
   return { ok: clashes.length === 0 && !full, clashes, full };
 }
 
 /** The artisans who could take [start, end). Empty when nobody can. */
-export const freeArtisans = (blocks: Block[], start: number, end: number) =>
-  artisanIds.filter((id) => checkSlot(blocks, id, start, end).ok);
+export const freeArtisans = (
+  blocks: Block[],
+  start: number,
+  end: number,
+  artisans: string[],
+) => artisans.filter((id) => checkSlot(blocks, id, start, end, artisans).ok);
