@@ -1,4 +1,4 @@
-import { menuItems } from "./data";
+import { findTreatment } from "./data";
 
 export const statuses = [
   "pending",
@@ -68,7 +68,7 @@ export type Booking = {
 
 // Fall back to the stored id so old bookings survive menu or staff changes.
 export const serviceName = (id: string) =>
-  menuItems.find((s) => s.id === id)?.name ?? id;
+  findTreatment(id)?.name ?? id;
 
 /** Digits in the international form wa.me needs. Local UAE numbers get 971. */
 export function whatsappNumber(phone: string) {

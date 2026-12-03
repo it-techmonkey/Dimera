@@ -5,7 +5,7 @@ import LoyaltyCard from "@/components/account/LoyaltyCard";
 import PhoneForm from "@/components/account/PhoneForm";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { serviceName, type Booking } from "@/lib/bookings";
-import { contact, formatPrice, menuItems } from "@/lib/data";
+import { contact, findTreatment, formatPrice } from "@/lib/data";
 import { calendarLink } from "@/lib/email/templates";
 import { getCustomer } from "@/lib/customer/auth";
 import { listMyBookings } from "@/lib/customer/data";
@@ -60,7 +60,7 @@ export default async function AccountPage() {
     const end = fromMinutes(toMinutes(b.appointment_time) + b.duration_min);
     const visit = visitNumber.get(b.id);
     const reward = visit ? rewardForVisit(visit) : null;
-    const price = menuItems.find((m) => m.id === b.service)?.price;
+    const price = findTreatment(b.service)?.price;
     return (
       <li className="acct-booking">
         <div className="acct-date" aria-hidden="true">

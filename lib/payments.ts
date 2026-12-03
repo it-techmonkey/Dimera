@@ -1,4 +1,4 @@
-import { formatPrice, menuItems } from "./data";
+import { findTreatment, formatPrice } from "./data";
 import { salonNow, salonToday } from "./time";
 
 export const paymentMethods = [
@@ -50,7 +50,7 @@ export function parseAmount(input: string): string | null {
 
 /** What the price list says, and the amount to suggest when it is a single price. */
 export function listPrice(serviceId: string) {
-  const price = menuItems.find((s) => s.id === serviceId)?.price;
+  const price = findTreatment(serviceId)?.price;
   if (!price) return { suggested: "", hint: null as string | null };
   return {
     suggested: /^\d+$/.test(price) ? price : "",

@@ -135,3 +135,13 @@ Without the two variables the sign-in page says sign-in is not available yet and
 - Customers cannot cancel or reschedule online; the page tells them to call the salon.
 
 **Loyalty card:** 10 stamps per card, one per *completed* visit. The 3rd visit earns 15% off, the 6th 30% off, the 10th a free service; after the 10th a new card starts. The salon applies the reward by hand: the admin booking page and the Payments page show "their 3rd visit, 15% off" so the right amount is entered. The rules live in `lib/loyalty.ts`.
+
+## Price list
+
+The price list lives in `lib/data.ts`:
+
+- `priceMenu`: the categories and bookable treatments (id, name, price). Prices are text, so `"From 20"` or `"Price on consultation"` work.
+- `serviceMinutes`: how long each treatment takes. These lengths decide which times can be booked, so the salon should confirm them. Anything missing defaults to 60 minutes.
+- `legacyItems`: treatments taken off the list. They can't be booked any more, but earlier bookings keep their name, price and commission category.
+
+When removing a treatment, move it to `legacyItems` (and keep its `serviceMinutes` entry) instead of deleting it, so old bookings, payments and emails still read correctly.

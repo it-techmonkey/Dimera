@@ -6,9 +6,9 @@ import { priceMenu } from "@/lib/data";
 import Price from "./Price";
 
 const categoryImages: Record<string, string> = {
-  pedicure: "/images/pedicure.jpg",
   nails: "/images/manicure.jpg",
-  "lashes-brows": "/images/lash-suite.jpg",
+  eyelashes: "/images/lash-suite.jpg",
+  lamination: "/images/gallery-lashes.jpg",
   threading: "/images/hero-mobile-salon.jpg",
   hair: "/images/hair-color.jpg",
   waxing: "/images/hero-silk.jpg",

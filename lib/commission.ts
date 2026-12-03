@@ -1,4 +1,4 @@
-import { priceMenu } from "./data";
+import { legacyItems, priceMenu } from "./data";
 import { formatAed } from "./payments";
 
 /** The groups on the price menu. Commission can be set differently for each. */
@@ -6,7 +6,9 @@ export const categories = priceMenu.map((g) => ({ id: g.id, title: g.title }));
 
 /** Which price-menu group a treatment belongs to. */
 export const serviceCategory = (serviceId: string) =>
-  priceMenu.find((g) => g.items.some((i) => i.id === serviceId))?.id ?? "";
+  priceMenu.find((g) => g.items.some((i) => i.id === serviceId))?.id ??
+  legacyItems.find((i) => i.id === serviceId)?.group ??
+  "";
 
 /**
  * Reads a percentage someone typed ("30", "12.5"). Returns "30.00", or null

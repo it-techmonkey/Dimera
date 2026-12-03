@@ -4,7 +4,7 @@ import {
   serviceName,
   type Booking,
 } from "@/lib/bookings";
-import { contact, formatPrice, menuItems } from "@/lib/data";
+import { contact, findTreatment, formatPrice } from "@/lib/data";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { shorten } from "@/lib/text";
 import { formatShortDate } from "@/lib/time";
@@ -56,7 +56,7 @@ function bookingRows(
   audience: "customer" | "salon",
   roster: Roster,
 ): Row[] {
-  const price = menuItems.find((s) => s.id === b.service)?.price;
+  const price = findTreatment(b.service)?.price;
   const service = price
     ? `${serviceName(b.service)} (${formatPrice(price)})`
     : serviceName(b.service);
