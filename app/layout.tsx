@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import MetaPixel from "@/components/MetaPixel";
 import "./globals.css";
 import "./styles/arch-doorway.css";
 import "./styles/arch-doorway-round3.css";
@@ -51,6 +52,9 @@ export const metadata: Metadata = {
     description,
   },
   formatDetection: { telephone: false },
+  other: {
+    "facebook-domain-verification": "a8ovxpptwi4e49cnh3yrxno34ey6zj",
+  },
 };
 
 export const viewport: Viewport = {
@@ -66,7 +70,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${montserrat.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <MetaPixel />
+        {children}
+      </body>
     </html>
   );
 }
