@@ -6,6 +6,8 @@ import { getRoster } from "@/lib/staff";
 import { notifyNewRequest } from "@/lib/email/notify";
 import { getCustomer } from "@/lib/customer/auth";
 import { insertIfFree } from "@/lib/slots";
+import { sendMetaEvent, visitorContext } from "@/lib/meta-capi";
+import { metaEventId, serviceParams } from "@/lib/meta-pixel";
 import { cleanText } from "@/lib/text";
 import { addDays, isPastSlot, isRealDate, salonToday } from "@/lib/time";
 
@@ -113,6 +115,22 @@ export async function POST(request: Request) {
         payment_method: null,
         paid_on: null,
       }).catch((error) => console.error("[reservation] email step failed", error)),
+    );
+    // Meta Conversions API: the same Schedule and Lead the browser sends, with
+    // matching event IDs so each is counted once.
+    const visitor = visitorContext(request);
+    const person = {
+      email: r.email,
+      phone: r.phone,
+      name: r.name,
+      externalId: customer?.id,
+    };
+    const data = serviceParams(r.service);
+    after(() =>
+      Promise.all([
+        sendMetaEvent({ name: "Schedule", id: metaEventId.schedule(id), visitor, person, data }),
+        sendMetaEvent({ name: "Lead", id: metaEventId.lead(id), visitor, person, data }),
+      ]),
     );
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {

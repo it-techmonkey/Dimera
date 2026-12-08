@@ -13,6 +13,7 @@ import { bookingWindowDays } from "@/lib/availability";
 import { addDays, formatDate, isPastSlot, salonToday } from "@/lib/time";
 import { Check, ChevronLeft, ChevronRight, X } from "./icons";
 import Price from "./Price";
+import { metaEventId, serviceParams, track } from "@/lib/meta-pixel";
 
 type Form = {
   service: string;
@@ -168,6 +169,11 @@ export default function BookingDrawer({
     return () => clearTimeout(timer);
   }, [error]);
 
+  // Meta: a treatment was chosen (or arrived preset) in the open drawer.
+  useEffect(() => {
+    if (open && form.service) track("ViewContent", serviceParams(form.service));
+  }, [open, form.service]);
+
   const selectedService = menuItems.find((s) => s.id === form.service);
   const set = (key: keyof Form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -285,6 +291,13 @@ export default function BookingDrawer({
             (data?.detail ? ` [dev: ${data.detail}]` : ""),
         );
       }
+      // Meta: the appointment request is saved. Schedule is the booking
+      // itself; Lead is sent too, so either can be the ad conversion goal.
+      // The server sends both as well, under the same event IDs.
+      const saved: { id?: string } | null = await res.json().catch(() => null);
+      const booked = serviceParams(form.service);
+      track("Schedule", booked, saved?.id ? metaEventId.schedule(saved.id) : undefined);
+      track("Lead", booked, saved?.id ? metaEventId.lead(saved.id) : undefined);
       if (stillOpen()) setDone(true);
     } catch (e) {
       if (stillOpen())

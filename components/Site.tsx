@@ -13,6 +13,7 @@ import Footer from "./Footer";
 import MobileBar from "./MobileBar";
 import BookingDrawer from "./BookingDrawer";
 import { menuItems } from "@/lib/data";
+import { serviceParams, track } from "@/lib/meta-pixel";
 
 export default function Site() {
   const [open, setOpen] = useState(false);
@@ -22,6 +23,7 @@ export default function Site() {
   const onPassedChange = useCallback((passed: boolean) => setPassedHero(passed), []);
 
   const reserve = (serviceId: string | null = null) => {
+    track("InitiateCheckout", serviceId ? serviceParams(serviceId) : undefined);
     setPreset(serviceId);
     setOpenCount((count) => count + 1);
     setOpen(true);

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import {
   clearAttempt,
   googleConfig,
@@ -7,6 +7,8 @@ import {
 } from "@/lib/customer/auth";
 import { upsertCustomer } from "@/lib/customer/data";
 import { checkClaims, readIdToken } from "@/lib/customer/google";
+import { sendMetaEvent, visitorContext } from "@/lib/meta-capi";
+import { metaEventId, SIGNUP_COOKIE } from "@/lib/meta-pixel";
 
 /** Where Google sends the visitor back. Signs them in, or says why not. */
 export async function GET(request: NextRequest) {
@@ -55,8 +57,29 @@ export async function GET(request: NextRequest) {
       return back(checked.reason === "email not verified" ? "unverified" : "failed");
     }
 
-    await startSession(await upsertCustomer(checked.profile));
-    return NextResponse.redirect(new URL(attempt.next, origin));
+    const customer = await upsertCustomer(checked.profile);
+    await startSession(customer.id);
+    const destination = new URL(attempt.next, origin);
+    const redirect = NextResponse.redirect(destination);
+    if (customer.created) {
+      // A new account: Meta CompleteRegistration, from the server and (via this
+      // one-time cookie, read in components/MetaPixel.tsx) from the browser,
+      // under one event ID so it is counted once.
+      const eventId = metaEventId.signup(customer.id);
+      redirect.cookies.set(SIGNUP_COOKIE, eventId, { path: "/", maxAge: 300, sameSite: "lax" });
+      const visitor = visitorContext(request, destination.href);
+      const { email, name } = checked.profile;
+      after(() =>
+        sendMetaEvent({
+          name: "CompleteRegistration",
+          id: eventId,
+          visitor,
+          person: { email, name: name ?? undefined, externalId: customer.id },
+          data: { content_name: "Google account", status: true },
+        }),
+      );
+    }
+    return redirect;
   } catch (error) {
     console.error("[auth] sign-in failed", error);
     return back("failed");

@@ -5,6 +5,7 @@ import type { Customer } from "./auth";
 import type { GoogleProfile } from "./google";
 
 /** Creates the account on first sign-in, and refreshes name and picture after that. */
+/** Creates or refreshes the customer; `created` is true for a new account. */
 export async function upsertCustomer(p: GoogleProfile) {
   const sql = getSql();
   const [row] = await sql`
@@ -13,8 +14,8 @@ export async function upsertCustomer(p: GoogleProfile) {
     ON CONFLICT (google_sub) DO UPDATE SET
       email = EXCLUDED.email, name = EXCLUDED.name, picture = EXCLUDED.picture,
       last_login_at = now()
-    RETURNING id`;
-  return row.id as string;
+    RETURNING id, (xmax = 0) AS created`;
+  return { id: row.id as string, created: row.created === true };
 }
 
 /**

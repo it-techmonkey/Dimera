@@ -1,17 +1,79 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
+import { PIXEL_ID, SIGNUP_COOKIE, isTrackedPath, track } from "@/lib/meta-pixel";
 
-const PIXEL_ID = "1901646164293929";
+/** What a tapped link means to Meta, or null for an ordinary link. */
+function linkEvent(href: string) {
+  if (href.startsWith("tel:")) return ["Contact", { content_name: "Phone" }] as const;
+  if (href.startsWith("mailto:")) return ["Contact", { content_name: "Email" }] as const;
+  if (/^https?:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href))
+    return ["Contact", { content_name: "WhatsApp" }] as const;
+  if (/^https?:\/\/(www\.)?instagram\.com\//.test(href))
+    return ["Contact", { content_name: "Instagram" }] as const;
+  if (/^https?:\/\/(www\.)?google\.[a-z.]+\/maps|^https?:\/\/maps\.(google|apple)\./.test(href))
+    return ["FindLocation", { content_name: "Directions" }] as const;
+  return null;
+}
 
 /**
- * Meta Pixel. Skipped on /admin so staff visits aren't counted;
- * public pages and customer /account pages are tracked.
+ * Meta Pixel. Skipped on /admin so staff visits aren't counted; public pages
+ * and customer /account pages are tracked.
+ *
+ * Events sent from here: PageView (first load, then every client-side page
+ * change), Contact (phone, email, WhatsApp, Instagram links), FindLocation
+ * (directions link) and CompleteRegistration (a new Google account). The
+ * booking events are sent by Site and BookingDrawer.
  */
 export default function MetaPixel() {
   const pathname = usePathname();
-  if (pathname === "/admin" || pathname?.startsWith("/admin/")) return null;
+  const lastPath = useRef<string | null>(null);
+
+  // The pixel's own snippet sends the first PageView; later page changes
+  // within the app don't reload it, so they are sent here.
+  useEffect(() => {
+    if (lastPath.current !== null && lastPath.current !== pathname) {
+      track("PageView");
+    }
+    lastPath.current = pathname;
+  }, [pathname]);
+
+  // A Google sign-up just finished: the callback left a one-time cookie.
+  useEffect(() => {
+    const prefix = `${SIGNUP_COOKIE}=`;
+    const cookie = document.cookie.split("; ").find((c) => c.startsWith(prefix));
+    if (!cookie) return;
+    document.cookie = `${SIGNUP_COOKIE}=; Max-Age=0; Path=/`;
+    // Its value is the event ID the server used for the same sign-up.
+    const eventId = decodeURIComponent(cookie.slice(prefix.length)) || undefined;
+    // The pixel may still be loading; give it a moment.
+    const timer = setTimeout(
+      () =>
+        track(
+          "CompleteRegistration",
+          { content_name: "Google account", status: true },
+          eventId,
+        ),
+      1500,
+    );
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Contact and directions links, on every page, without wiring each one.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      const href = link?.getAttribute("href");
+      const event = href ? linkEvent(href) : null;
+      if (event) track(event[0], event[1]);
+    };
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
+
+  if (!isTrackedPath(pathname ?? "")) return null;
 
   return (
     <>
