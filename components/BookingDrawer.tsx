@@ -13,7 +13,7 @@ import { bookingWindowDays } from "@/lib/availability";
 import { addDays, formatDate, isPastSlot, salonToday } from "@/lib/time";
 import { Check, ChevronLeft, ChevronRight, X } from "./icons";
 import Price from "./Price";
-import { metaEventId, serviceParams, track } from "@/lib/meta-pixel";
+import { bookingEvents, serviceParams, track } from "@/lib/meta-pixel";
 
 type Form = {
   service: string;
@@ -267,7 +267,12 @@ export default function BookingDrawer({
             !!form.phone &&
             !phoneInvalid;
 
+  // The button and the form's Enter key both call submit(), and `submitting`
+  // is only updated on the next render, so a quick double press could send twice.
+  const sending = useRef(false);
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     const opened = openCount;
     const stillOpen = () => currentOpen.current === opened;
     setSubmitting(true);
@@ -295,9 +300,13 @@ export default function BookingDrawer({
       // itself; Lead is sent too, so either can be the ad conversion goal.
       // The server sends both as well, under the same event IDs.
       const saved: { id?: string } | null = await res.json().catch(() => null);
-      const booked = serviceParams(form.service);
-      track("Schedule", booked, saved?.id ? metaEventId.schedule(saved.id) : undefined);
-      track("Lead", booked, saved?.id ? metaEventId.lead(saved.id) : undefined);
+      if (saved?.id) {
+        // Same names and IDs as the server's (see bookingEvents). Without the
+        // reservation's ID there is nothing to match on, so send nothing and
+        // let the server's copy stand rather than send an unmatched duplicate.
+        const booked = serviceParams(form.service);
+        for (const event of bookingEvents(saved.id)) track(event.name, booked, event.id);
+      }
       if (stillOpen()) setDone(true);
     } catch (e) {
       if (stillOpen())
@@ -305,6 +314,7 @@ export default function BookingDrawer({
           e instanceof Error ? e.message : "Please try again in a moment.",
         );
     } finally {
+      sending.current = false;
       if (stillOpen()) setSubmitting(false);
     }
   };

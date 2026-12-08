@@ -7,7 +7,7 @@ import { notifyNewRequest } from "@/lib/email/notify";
 import { getCustomer } from "@/lib/customer/auth";
 import { insertIfFree } from "@/lib/slots";
 import { sendMetaEvent, visitorContext } from "@/lib/meta-capi";
-import { metaEventId, serviceParams } from "@/lib/meta-pixel";
+import { bookingEvents, serviceParams } from "@/lib/meta-pixel";
 import { cleanText } from "@/lib/text";
 import { addDays, isPastSlot, isRealDate, salonToday } from "@/lib/time";
 
@@ -127,10 +127,11 @@ export async function POST(request: Request) {
     };
     const data = serviceParams(r.service);
     after(() =>
-      Promise.all([
-        sendMetaEvent({ name: "Schedule", id: metaEventId.schedule(id), visitor, person, data }),
-        sendMetaEvent({ name: "Lead", id: metaEventId.lead(id), visitor, person, data }),
-      ]),
+      Promise.all(
+        bookingEvents(id).map((event) =>
+          sendMetaEvent({ name: event.name, id: event.id, visitor, person, data }),
+        ),
+      ),
     );
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {

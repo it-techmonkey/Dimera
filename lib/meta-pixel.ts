@@ -41,6 +41,20 @@ export const metaEventId = {
   signup: (customerId: string) => `signup-${customerId}`,
 };
 
+/**
+ * The events a saved booking request produces. The browser (BookingDrawer) and
+ * the server (/api/reservations) both read this list, so each event has the
+ * same name and the same ID on both sides: Meta only deduplicates on that pair.
+ */
+export const bookingEvents = (reservationId: string) =>
+  [
+    { name: "Schedule", id: metaEventId.schedule(reservationId) },
+    { name: "Lead", id: metaEventId.lead(reservationId) },
+  ] as const satisfies readonly { name: StandardEvent; id: string }[];
+
+/** Event IDs already sent from this page, so none can go out twice. */
+const sentEventIds = new Set<string>();
+
 export function track(
   event: StandardEvent,
   params?: Record<string, unknown>,
@@ -48,8 +62,12 @@ export function track(
 ) {
   if (typeof window === "undefined" || !window.fbq) return;
   if (!isTrackedPath(window.location.pathname)) return;
-  if (eventId) window.fbq("track", event, params ?? {}, { eventID: eventId });
-  else if (params) window.fbq("track", event, params);
+  if (eventId) {
+    const key = `${event}:${eventId}`;
+    if (sentEventIds.has(key)) return;
+    sentEventIds.add(key);
+    window.fbq("track", event, params ?? {}, { eventID: eventId });
+  } else if (params) window.fbq("track", event, params);
   else window.fbq("track", event);
 }
 
