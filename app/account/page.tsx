@@ -214,7 +214,11 @@ export default async function AccountPage() {
                 ))}
               </ul>
               <p className="acct-fine">
-                Need to change or cancel? Please call us on{" "}
+                Need to change or cancel? Message us on{" "}
+                <a href={contact.whatsappHref} target="_blank" rel="noreferrer" className="acct-link">
+                  WhatsApp {contact.whatsapp}
+                </a>{" "}
+                or call{" "}
                 <a href={contact.phoneHref} className="acct-link">
                   {contact.phone}
                 </a>

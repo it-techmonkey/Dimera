@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { menuItems, priceMenu, stylists, team, timeSlots } from "@/lib/data";
+import { contact, menuItems, priceMenu, stylists, team, timeSlots } from "@/lib/data";
 import { bookingWindowDays } from "@/lib/availability";
 import { addDays, formatDate, isPastSlot, salonToday } from "@/lib/time";
-import { Check, ChevronLeft, ChevronRight, X } from "./icons";
+import { Check, ChevronLeft, ChevronRight, WhatsApp, X } from "./icons";
 import Price from "./Price";
 import { bookingEvents, serviceParams, track } from "@/lib/meta-pixel";
 
@@ -424,9 +424,17 @@ export default function BookingDrawer({
                 </a>
               </p>
             )}
+            <a
+              href={contact.whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 font-body text-[11px] uppercase tracking-luxe text-foreground underline-offset-4 hover:underline"
+            >
+              <WhatsApp size={16} /> Questions? WhatsApp us
+            </a>
             <button
               onClick={closeAndReset}
-              className="mt-10 border border-foreground/30 px-8 py-3 font-body text-[11px] uppercase tracking-luxe text-foreground transition-colors hover:bg-foreground hover:text-background"
+              className="mt-8 border border-foreground/30 px-8 py-3 font-body text-[11px] uppercase tracking-luxe text-foreground transition-colors hover:bg-foreground hover:text-background"
             >
               Close
             </button>

@@ -371,6 +371,10 @@ export const contact: {
   /** The salon's number, as customers read it, and as a tel: link. */
   phone: string;
   phoneHref: string;
+  /** The salon's WhatsApp number (the same line as the phone), and a chat link
+   * that opens with a ready message. */
+  whatsapp: string;
+  whatsappHref: string;
   instagram: string;
   instagramUrl: string;
 } = {
@@ -380,6 +384,8 @@ export const contact: {
   hours: ["Mon — Sat · 10:00 — 10:00", "Sunday · By appointment"],
   phone: "+971 55 876 8357",
   phoneHref: "tel:+971558768357",
+  whatsapp: "+971 55 876 8357",
+  whatsappHref: `https://wa.me/971558768357?text=${encodeURIComponent("Hello Dimera, I'd like to ask about an appointment.")}`,
   instagram: "@dimera.beauty",
   instagramUrl: "https://www.instagram.com/dimera.beauty",
 };

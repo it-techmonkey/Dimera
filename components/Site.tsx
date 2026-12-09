@@ -11,6 +11,7 @@ import About from "./About";
 import Experience from "./Experience";
 import Footer from "./Footer";
 import MobileBar from "./MobileBar";
+import WhatsAppFloat from "./WhatsAppFloat";
 import BookingDrawer from "./BookingDrawer";
 import { menuItems } from "@/lib/data";
 import { serviceParams, track } from "@/lib/meta-pixel";
@@ -58,6 +59,7 @@ export default function Site() {
       </main>
       <Footer />
       <MobileBar passedHero={passedHero} bookingOpen={open} onReserve={() => reserve()} />
+      <WhatsAppFloat passedHero={passedHero} bookingOpen={open} />
       <BookingDrawer open={open} onClose={() => setOpen(false)} presetService={preset} openCount={openCount} />
     </MotionConfig>
   );

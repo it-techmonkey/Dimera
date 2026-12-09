@@ -77,6 +77,13 @@
 .footer-contact address,.footer-contact p,.footer-contact a { display: block; margin: 0; font: 400 15px/1.7 var(--font-ui); color: var(--ink); text-decoration: none; }
 .footer-contact a { width: fit-content; min-height: 28px; border-bottom: 1px solid transparent; }
 .footer-contact a:hover { border-color: var(--bronze); }
+.whatsapp-float { display: none; }
+@media (min-width: 768px) {
+  .whatsapp-float { position: fixed; z-index: 60; right: clamp(20px, 4vw, 66px); bottom: 28px; display: flex; align-items: center; height: 46px; padding: 0 13px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 400 12px var(--font-ui); letter-spacing: var(--track-button); text-transform: uppercase; text-decoration: none; transition: border-color .25s, background .25s; }
+  .whatsapp-float span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .35s, margin .35s, opacity .25s; }
+  .whatsapp-float:hover, .whatsapp-float:focus-visible { border-color: var(--ink); }
+  .whatsapp-float:hover span, .whatsapp-float:focus-visible span { max-width: 110px; margin-left: 10px; opacity: 1; }
+}
 .footer-top { border-top: 1px solid var(--line-strong); padding-top: 48px; }
 
 /* Current booking logic, styled as a request panel. */
@@ -115,7 +122,9 @@
   .footer-contact { grid-template-columns: 1fr; gap: 32px; padding-bottom: 52px; }
   .booking-drawer { width: 100vw !important; padding-left: 0; }
   .booking-drawer-photo { display: none; }
-  body .mobile-bar.mobile-bar-active { display: grid; }
+  body .mobile-bar.mobile-bar-active { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr; gap: 6px; padding-inline: 8px; }
+  .mobile-bar button, .mobile-bar a { justify-content: center; padding: 0 6px; gap: 6px; letter-spacing: .1em; white-space: nowrap; }
+  .mobile-bar [aria-hidden="true"] { display: none; }
 }
 
 @media (max-width: 390px) {
