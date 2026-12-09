@@ -8,7 +8,18 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { contact, menuItems, priceMenu, stylists, team, timeSlots } from "@/lib/data";
+import {
+  contact,
+  formatPrice,
+  launchOffer,
+  menuItems,
+  offerPrice,
+  priceMenu,
+  stylists,
+  team,
+  timeSlots,
+  whatsappLink,
+} from "@/lib/data";
 import { bookingWindowDays } from "@/lib/availability";
 import { addDays, formatDate, isPastSlot, salonToday } from "@/lib/time";
 import { Check, ChevronLeft, ChevronRight, WhatsApp, X } from "./icons";
@@ -54,7 +65,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="font-body text-[10px] uppercase tracking-luxe text-foreground/60">
+      <span className="font-body text-[11px] uppercase tracking-luxe text-foreground/60">
         {label}
       </span>
       <span className="mt-1 block">{children}</span>
@@ -353,6 +364,42 @@ export default function BookingDrawer({
 
   const firstName = form.name.trim().split(" ")[0];
 
+  // "Send booking on WhatsApp": whatever has been filled in so far goes into the
+  // message; anything still empty is simply left out. Nothing is saved here.
+  const whatsappBookingHref = (() => {
+    const offer = selectedService ? offerPrice(selectedService.price) : null;
+    const artisan =
+      form.stylist === "any"
+        ? "No preference"
+        : (teamList ?? team).find((t) => t.id === form.stylist)?.name;
+    const groups = [
+      [
+        selectedService &&
+          `Treatment: ${selectedService.name}, ${
+            offer
+              ? `${formatPrice(offer)} (${launchOffer.percent}% launch offer)`
+              : formatPrice(selectedService.price)
+          }`,
+        form.appointment_date && `Preferred date: ${formatDate(form.appointment_date)}`,
+        form.appointment_time && `Preferred time: ${form.appointment_time}`,
+        (form.appointment_date || form.appointment_time || selectedService) &&
+          artisan &&
+          `Artisan: ${artisan}`,
+      ],
+      [
+        form.name.trim() && `Name: ${form.name.trim()}`,
+        form.phone.trim() && `Phone: ${form.phone.trim()}`,
+        form.email.trim() && `Email: ${form.email.trim()}`,
+        form.notes.trim() && `Notes: ${form.notes.trim()}`,
+      ],
+    ]
+      .map((lines) => lines.filter(Boolean).join("\n"))
+      .filter(Boolean);
+    return whatsappLink(
+      ["Hello Dimera, I'd like to book an appointment.", ...groups].join("\n\n"),
+    );
+  })();
+
   return (
     <>
       <div
@@ -376,20 +423,20 @@ export default function BookingDrawer({
         <div className="booking-drawer-photo" aria-hidden="true"><Image src="/images/nail-art.jpg" alt="" fill sizes="350px" /><span>DIMERA / YOUR MOMENT</span></div>
         <div className="flex items-center justify-between border-b border-border px-6 py-5 sm:px-8 sm:py-6">
           <div>
-            <span className="font-body text-[10px] uppercase tracking-ultra text-accent-strong">
-              Appointment request
+            <span className="font-body text-[11px] uppercase tracking-ultra text-accent-strong">
+              Book your appointment
             </span>
             <h2
               id="booking-title"
               className="mt-1 font-heading text-2xl font-light text-foreground"
             >
-              {done ? "Request saved" : "Request your ritual"}
+              {done ? "Booking received" : "Book your ritual"}
             </h2>
           </div>
           <button
             ref={closeRef}
             onClick={done ? closeAndReset : onClose}
-            aria-label="Close appointment request"
+            aria-label="Close booking"
             className="-mr-2 flex h-11 w-11 items-center justify-center text-foreground/60 transition-colors hover:text-foreground"
           >
             <X size={20} />
@@ -405,12 +452,12 @@ export default function BookingDrawer({
               <Check size={26} className="text-accent" />
             </div>
             <h3 className="mt-8 font-heading text-3xl font-light text-foreground">
-              Your request is saved
+              Your booking is received
             </h3>
             <p className="mt-4 font-body text-sm font-light leading-relaxed text-muted-foreground">
               {selectedService?.name} on {formatDate(form.appointment_date)} at{" "}
               {form.appointment_time} is your preferred appointment{firstName ? `, ${firstName}` : ""}.
-              A salon team member must review the request before it is confirmed.
+              Our team will confirm it with you shortly by email or WhatsApp.
             </p>
             {me ? (
               <a href="/account" className="mt-6 font-body text-[11px] uppercase tracking-luxe text-accent-strong underline underline-offset-4">
@@ -458,7 +505,7 @@ export default function BookingDrawer({
               ))}
             </ol>
             <div className="px-6 pb-3 pt-3 sm:px-8">
-              <span className="font-body text-[10px] uppercase tracking-luxe text-foreground/60">
+              <span className="font-body text-[11px] uppercase tracking-luxe text-foreground/60">
                 Step {step + 1} of {steps.length} — {steps[step]}
               </span>
             </div>
@@ -469,7 +516,7 @@ export default function BookingDrawer({
                   <p className="truncate font-heading text-lg font-light text-foreground">
                     {selectedService.name}
                   </p>
-                  <p className="font-body text-[10px] uppercase tracking-luxe text-muted-foreground">
+                  <p className="font-body text-[11px] uppercase tracking-luxe text-muted-foreground">
                     <Price
                       price={selectedService.price}
                       comparePrice={selectedService.comparePrice}
@@ -478,7 +525,7 @@ export default function BookingDrawer({
                 </div>
                 <button
                   onClick={() => setStep(0)}
-                  className="shrink-0 py-2 font-body text-[10px] uppercase tracking-luxe text-accent-strong underline-offset-4 hover:underline"
+                  className="shrink-0 py-2 font-body text-[11px] uppercase tracking-luxe text-accent-strong underline-offset-4 hover:underline"
                 >
                   Change
                 </button>
@@ -490,7 +537,7 @@ export default function BookingDrawer({
                 <div className="space-y-7">
                   {priceMenu.map((group) => (
                     <fieldset key={group.id}>
-                      <legend className="mb-2 font-body text-[10px] uppercase tracking-luxe text-foreground/60">
+                      <legend className="mb-2 font-body text-[11px] uppercase tracking-luxe text-foreground/60">
                         {group.title}
                       </legend>
                       <div className="grid grid-cols-1 gap-2">
@@ -511,7 +558,7 @@ export default function BookingDrawer({
                                 {s.name}
                               </span>
                               <span className="flex shrink-0 items-center gap-3">
-                                <span className="font-body text-[10px] uppercase tracking-luxe text-muted-foreground">
+                                <span className="font-body text-[11px] uppercase tracking-luxe text-muted-foreground">
                                   <Price
                                     price={s.price}
                                     comparePrice={s.comparePrice}
@@ -546,7 +593,7 @@ export default function BookingDrawer({
                     />
                   </Field>
                   <fieldset>
-                    <legend className="font-body text-[10px] uppercase tracking-luxe text-foreground/60">
+                    <legend className="font-body text-[11px] uppercase tracking-luxe text-foreground/60">
                       Preferred Time
                     </legend>
                     {!form.appointment_date && (
@@ -644,6 +691,7 @@ export default function BookingDrawer({
               )}
 
               {step === 3 && (
+                <>
                 <form
                   className="space-y-6"
                   onSubmit={(e) => {
@@ -718,17 +766,41 @@ export default function BookingDrawer({
                   {/* Lets Enter submit from any field. */}
                   <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
                 </form>
+                <p className="mt-8 border-t border-border pt-5 font-body text-xs font-light leading-relaxed text-muted-foreground">
+                  Prefer to chat? Use the <strong className="font-normal">WhatsApp</strong> button
+                  beside Book appointment. The details above are included, and you can send it
+                  without filling them in. It does not save a booking: you are booked once you send
+                  the message and our team replies.
+                </p>
+                </>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-border px-6 py-5 sm:px-8 sm:py-6">
+            <div className="border-t border-border px-6 py-5 sm:px-8 sm:py-6">
+              <div className={`flex items-center ${step === 3 ? "gap-2" : "justify-between"}`}>
               <button
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
                 disabled={step === 0}
-                className="flex min-h-11 items-center gap-1 font-body text-[11px] uppercase tracking-luxe text-foreground/70 transition-colors hover:text-foreground disabled:invisible"
+                aria-label="Back"
+                className="flex min-h-11 shrink-0 items-center gap-1 font-body text-[11px] uppercase tracking-luxe text-foreground/70 transition-colors hover:text-foreground disabled:invisible"
               >
-                <ChevronLeft size={14} /> Back
+                <ChevronLeft size={14} />
+                {/* On the last step, phones keep the room for the two buttons. */}
+                <span className={step === 3 ? "hidden sm:inline" : ""}>Back</span>
               </button>
+              {step === 3 && (
+                <a
+                  href={whatsappBookingHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Send booking on WhatsApp"
+                  className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 border border-foreground/30 px-2 py-3 text-center font-body text-[11px] uppercase leading-tight tracking-[0.06em] text-foreground transition-colors hover:bg-foreground hover:text-background sm:px-4 sm:tracking-luxe"
+                >
+                  <WhatsApp size={16} className="shrink-0 max-[359px]:hidden" />
+                  <span className="sm:hidden">WhatsApp</span>
+                  <span className="hidden sm:inline">Send on WhatsApp</span>
+                </a>
+              )}
               {step < 3 ? (
                 <button
                   onClick={goNext}
@@ -741,11 +813,12 @@ export default function BookingDrawer({
                 <button
                   onClick={submit}
                   disabled={!canContinue || submitting}
-                  className="min-h-11 bg-accent-strong px-7 py-3 font-body text-[11px] uppercase tracking-luxe text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 min-w-0 flex-1 bg-accent-strong px-2 py-3 text-center font-body text-[11px] uppercase leading-tight tracking-[0.06em] text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:tracking-luxe"
                 >
-                  {submitting ? "Saving request…" : "Send request"}
+                  {submitting ? "Booking…" : "Book appointment"}
                 </button>
               )}
+              </div>
             </div>
           </>
         )}
@@ -756,7 +829,7 @@ export default function BookingDrawer({
           role="alert"
           className="fixed bottom-4 right-4 z-[100] w-[calc(100%-2rem)] rounded-md border border-destructive bg-destructive p-6 pr-8 text-destructive-foreground shadow-lg md:max-w-[420px]"
         >
-          <p className="font-body text-sm font-semibold">Could not save request</p>
+          <p className="font-body text-sm font-semibold">Could not complete your booking</p>
           <p className="mt-1 font-body text-sm opacity-90">{error}</p>
         </div>
       )}

@@ -20,7 +20,8 @@ function linkEvent(href: string) {
 
 /**
  * Meta Pixel. Skipped on /admin so staff visits aren't counted; public pages
- * and customer /account pages are tracked.
+ * and customer /account pages are tracked. Never loads on localhost, so local
+ * development and testing can't add events to the live pixel.
  *
  * Events sent from here: PageView (first load, then every client-side page
  * change), Contact (phone, email, WhatsApp, Instagram links), FindLocation
@@ -78,7 +79,7 @@ export default function MetaPixel() {
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`!function(f,b,e,v,n,t,s)
+        {`if(!/^(localhost|127\.|\[::1\])/.test(location.hostname)){!function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -87,7 +88,7 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '${PIXEL_ID}');
-fbq('track', 'PageView');`}
+fbq('track', 'PageView');}`}
       </Script>
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element */}

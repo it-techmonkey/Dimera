@@ -135,6 +135,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portal-section { height: auto; }
   .cursor-ambient { display: none; }
   .portal-section .door-leaf { display: block !important; }
   .portal-section .door-invitation { display: flex !important; }
@@ -164,4 +165,99 @@
   font-size: 20px;
   font-weight: 500;
   color: var(--bronze);
+}
+
+/* ---- Front door: say what the salon is, and let people book without scrolling. ---- */
+/* The door effect stays; the scroll that drives it is a little shorter. */
+.portal-section { height: 190svh; }
+.portal-section .door-invitation { bottom: 4%; justify-content: space-between; }
+.door-intro, .door-actions { display: flex; flex-direction: column; align-items: center; padding: 0 14px; }
+.portal-section .door-invitation .door-descriptor { margin: 12px 0 0; font: 400 12px/1.7 var(--font-ui); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.portal-section .door-invitation .door-offer { margin: 11px 0 0; padding: 6px 12px; border: 1px solid var(--champagne); background: rgba(247,244,238,.72); font: 400 12px/1.4 var(--font-ui); font-style: normal; letter-spacing: .04em; color: var(--ink); }
+.portal-section .door-invitation .door-offer strong { font-weight: 500; }
+.door-buttons { display: flex; gap: 8px; }
+.portal-section .door-invitation .door-book,
+.portal-section .door-invitation .door-whatsapp { display: inline-flex; align-items: center; justify-content: center; margin: 0; min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); font: 500 12px/1 var(--font-ui); letter-spacing: var(--track-button); text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
+.portal-section .door-invitation .door-book { background: var(--ink); color: var(--paper); }
+.portal-section .door-invitation .door-book span { margin-left: 12px; font-size: 16px; font-weight: 300; }
+.portal-section .door-invitation .door-whatsapp { background: var(--paper); color: var(--ink); }
+.portal-section .door-invitation .door-book:hover { background: transparent; color: var(--ink); }
+.portal-section .door-invitation .door-whatsapp:hover { background: var(--ink); color: var(--paper); }
+.portal-section .door-invitation .door-rating { margin-top: 14px; min-height: 28px; display: inline-flex; align-items: center; gap: 7px; font: 400 12px/1.2 var(--font-ui); letter-spacing: .06em; color: var(--ink); text-decoration: none; }
+.door-rating span { color: var(--champagne); letter-spacing: .12em; }
+.portal-section .door-invitation .door-explore { margin-top: 0; padding: 10px 2px; font-size: 11px; color: var(--soft-ink); }
+.portal-section .door-invitation .door-explore span { margin-left: 10px; font-size: 14px; }
+@media (max-width: 767px) {
+  .portal-section { height: 190svh; }
+  .portal-section .door-invitation .door-descriptor { font-size: 11px; letter-spacing: .1em; }
+  .portal-section .door-invitation .door-book, .portal-section .door-invitation .door-whatsapp { padding: 0 14px; }
+}
+@media (max-width: 360px) {
+  .portal-section .door-invitation .door-book span { display: none; }
+  .portal-section .door-invitation .door-offer { font-size: 11px; }
+}
+@media (max-height: 700px) {
+  .portal-section .door-invitation .door-explore { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-section { height: auto; }
+}
+
+/* ---- Mobile polish. ---- */
+.header-reserve { white-space: nowrap; }
+@media (max-width: 767px) {
+  .footer-contact a { display: flex; align-items: center; min-height: 44px; }
+}
+
+/* ---- Responsive pass. ---- */
+/* Small links get a full-size tap area without changing how they look. */
+.header-mark { min-height: 44px; }
+.portal-section .door-invitation .door-rating { min-height: 40px; margin-top: 6px; }
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom { align-items: center; }
+/* Hero lines break evenly instead of leaving one word alone on a narrow phone. */
+.portal-section .door-invitation p, .section-rule span { text-wrap: balance; }
+
+@media (max-width: 359px) {
+  .portal-section .door-intro > p:first-child { font-size: 16px; }
+  .portal-section .door-invitation .door-descriptor { letter-spacing: .06em; }
+}
+
+/* Tablets: the header fits on one line, and the treatment list uses the full width. */
+@media (min-width: 768px) and (max-width: 1050px) {
+  .site-header { gap: 14px; padding-inline: 22px; }
+  .site-header nav { gap: 18px; }
+  .header-account { padding: 0 4px; }
+  .header-reserve span { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .treatment-layout { display: block; }
+  .collection-desktop-image { display: none; }
+}
+
+/* Tall screens: a round-topped door. A 50% radius curves half the door's height, which on a
+   phone stretches the top into an egg shape; this curve is only as tall as half the width. */
+@media (max-width: 767px), (max-width: 1050px) and (orientation: portrait) {
+  .portal-arch, .portal-niche, .niche-reveal { border-radius: 9999px 9999px 0 0; }
+  /* The panel line on each door curves with the arch instead of stopping in a short dash. */
+  .door-left .door-inset { border-top-left-radius: 9999px; }
+  .door-right .door-inset { border-top-right-radius: 9999px; }
+}
+@media (max-width: 767px) {
+  /* The frame is the same thickness over the top as down the sides. */
+  .portal-niche { height: calc(min(83svh, 735px) + 26px); }
+}
+
+/* Phones held sideways: a lower header, and the door copy fits inside the shorter arch. */
+@media (min-width: 768px) and (max-height: 500px) {
+  .site-header { height: 56px; }
+  .portal-stage { padding-top: 56px; }
+  .portal-arch { height: calc(100svh - 68px); }
+  .portal-niche { top: calc(50% + 28px); height: calc(100svh - 26px); }
+  .portal-top { top: 7%; }
+  .portal-top .wordmark { font-size: min(var(--t-wordmark), 14svh); }
+  .portal-section .door-invitation { top: 25%; bottom: 3%; }
+  .portal-section .door-intro > p:first-child { display: none; }
+  .portal-section .door-invitation .door-rating { margin-top: 0; }
+  .door-pull { display: none; }
 }

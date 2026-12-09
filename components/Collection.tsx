@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { launchOffer, priceMenu } from "@/lib/data";
 import Price from "./Price";
+
+const phoneQuery = "(max-width: 767px)";
+const subscribePhone = (onChange: () => void) => {
+  const query = window.matchMedia(phoneQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const isPhone = () => window.matchMedia(phoneQuery).matches;
 
 const categoryImages: Record<string, string> = {
   nails: "/images/manicure.jpg",
@@ -18,7 +26,11 @@ const treatmentCount = priceMenu.reduce((n, g) => n + g.items.length, 0);
 
 export default function Collection({ onBook }: { onBook: (id: string) => void }) {
   const [active, setActive] = useState(priceMenu[0].id);
-  const [open, setOpen] = useState<string | null>(priceMenu[0].id);
+  // Until a visitor picks a category, desktop shows the first one open. Phones start with
+  // all of them closed, so the six categories fit on one screen instead of after 29 nail treatments.
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
+  const open = picked !== undefined ? picked : phone ? null : priceMenu[0].id;
   const group = priceMenu.find((item) => item.id === active) ?? priceMenu[0];
 
   return (
@@ -50,9 +62,14 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
                     className="collection-category"
                     aria-expanded={expanded}
                     aria-controls={`collection-panel-${category.id}`}
-                    onClick={() => {
+                    onClick={(event) => {
+                      const heading = event.currentTarget;
                       setActive(category.id);
-                      setOpen(expanded ? null : category.id);
+                      setPicked(expanded ? null : category.id);
+                      // Closing a long category above can move this one off the top of the screen.
+                      requestAnimationFrame(() => {
+                        if (heading.getBoundingClientRect().top < 60) heading.scrollIntoView({ block: "start", behavior: "instant" });
+                      });
                     }}
                   >
                     <span className="collection-number">{String(index + 1).padStart(2, "0")}</span>
@@ -73,7 +90,7 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
                           <span className="service-rule" aria-hidden="true" />
                           <span className="service-meta"><Price price={item.price} comparePrice={item.comparePrice} /></span>
                           <span className="collection-arrow" aria-hidden="true">↗</span>
-                          <span className="sr-only">— request this treatment</span>
+                          <span className="sr-only">— book this treatment</span>
                         </button>
                       </li>
                     ))}

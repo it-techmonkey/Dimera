@@ -52,7 +52,7 @@ export default function Site() {
       <CursorGlow />
       <Header onReserve={() => reserve()} passedHero={passedHero} />
       <main id="main">
-        <Hero onPassedChange={onPassedChange} />
+        <Hero onPassedChange={onPassedChange} onBook={() => reserve()} />
         <Collection onBook={(id) => reserve(id)} />
         <About onReserve={() => reserve()} />
         <Experience />

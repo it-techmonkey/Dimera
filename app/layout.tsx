@@ -23,7 +23,7 @@ const montserrat = Montserrat({
 });
 
 const description =
-  "Dimera is a ladies' beauty salon in JVC, Dubai — manicures, pedicures, lashes, brows, threading, waxing and hair. Reserve online.";
+  "Dimera is a ladies' beauty salon in JVC, Dubai — manicures, pedicures, lashes, brows, threading, waxing and hair. Book online.";
 
 export const metadata: Metadata = {
   title: "Dimera — Ladies' Beauty Salon in JVC, Dubai",

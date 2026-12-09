@@ -16,7 +16,7 @@ export default function Header({ onReserve, passedHero }: { onReserve: () => voi
         </nav>
         <div className="header-actions">
           <a className="header-account" href="/account">Account</a>
-          <button className="header-reserve" type="button" onClick={onReserve}>Reserve <span aria-hidden="true">↗</span></button>
+          <button className="header-reserve" type="button" onClick={onReserve}>Book <span aria-hidden="true">↗</span></button>
           <button
             type="button"
             className="header-menu-toggle"

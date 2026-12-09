@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { contact, googleRating, launchOffer } from "@/lib/data";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (value: number) => {
@@ -15,7 +16,7 @@ const interiorImages = [
   "/images/wash-blow.jpg",
 ];
 
-export default function Hero({ onPassedChange }: { onPassedChange: (passed: boolean) => void }) {
+export default function Hero({ onPassedChange, onBook }: { onPassedChange: (passed: boolean) => void; onBook: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
@@ -74,7 +75,7 @@ export default function Hero({ onPassedChange }: { onPassedChange: (passed: bool
   };
 
   return (
-    <section ref={sectionRef} id="top" className="portal-section js-ready" aria-label="Enter the Dimera atelier">
+    <section ref={sectionRef} id="top" className="portal-section js-ready" aria-label="Dimera, ladies' beauty salon in JVC, Dubai">
       <div ref={stageRef} className="portal-stage">
         <div className="portal-wall" aria-hidden="true" />
         <div className="portal-window-shadow" aria-hidden="true" />
@@ -92,7 +93,21 @@ export default function Hero({ onPassedChange }: { onPassedChange: (passed: bool
           <div ref={leftRef} className="door-leaf door-left" aria-hidden="true"><span className="door-inset" /><span className="door-pull" /></div>
           <div ref={rightRef} className="door-leaf door-right" aria-hidden="true"><span className="door-inset" /><span className="door-pull" /></div>
           <div className="portal-top"><h1 className="wordmark">DIMERA</h1></div>
-          <div ref={invitationRef} className="door-invitation"><p>The ritual of transformation, refined.</p><button type="button" onClick={enter}>Enter the atelier <span aria-hidden="true">↗</span></button></div>
+          <div ref={invitationRef} className="door-invitation">
+            <div className="door-intro">
+              <p>The ritual of transformation, refined.</p>
+              <p className="door-descriptor">Nails · Lashes · Brows · Waxing · Hair<br />Ladies&rsquo; salon in JVC, Dubai</p>
+              {launchOffer.percent > 0 && <p className="door-offer"><strong>{launchOffer.percent}% launch offer</strong> on every treatment</p>}
+            </div>
+            <div className="door-actions">
+              <div className="door-buttons">
+                <button type="button" className="door-book" onClick={onBook}>Book now <span aria-hidden="true">↗</span></button>
+                <a className="door-whatsapp" href={contact.whatsappHref} target="_blank" rel="noreferrer">WhatsApp</a>
+              </div>
+              <a className="door-rating" href={googleRating.url} target="_blank" rel="noreferrer" aria-label={`Rated ${googleRating.score} out of 5 on Google`}><span aria-hidden="true">★★★★★</span> {googleRating.score} on Google</a>
+              <button type="button" className="door-explore" onClick={enter}>Explore treatments <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

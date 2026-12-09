@@ -277,12 +277,11 @@ export const services: Service[] = [
   },
 ];
 
+/** Only sections that are on the page. */
 export const navLinks = [
-  { label: "Atelier", href: "#atelier" },
-  { label: "Prices", href: "#menu" },
-  { label: "Gallery", href: "#gallery" },
+  { label: "Treatments", href: "#collection" },
   { label: "Ritual", href: "#about" },
-  { label: "Voices", href: "#voices" },
+  { label: "Experience", href: "#experience" },
   { label: "Visit", href: "#visit" },
 ];
 
@@ -381,7 +380,7 @@ export const contact: {
   address: ["Al Abeir, Shop No. 6, JVC", "Dubai, United Arab Emirates"],
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Al+Abeir+Shop+6+Jumeirah+Village+Circle+Dubai",
-  hours: ["Mon — Sat · 10:00 — 10:00", "Sunday · By appointment"],
+  hours: ["Mon — Sat · 10:00 — 22:00", "Sunday · By appointment"],
   phone: "+971 55 876 8357",
   phoneHref: "tel:+971558768357",
   whatsapp: "+971 55 876 8357",
@@ -389,6 +388,14 @@ export const contact: {
   instagram: "@dimera.beauty",
   instagramUrl: "https://www.instagram.com/dimera.beauty",
 };
+
+/** A WhatsApp chat link to the salon that opens with `text` ready to send. */
+export function whatsappLink(text: string) {
+  return `https://wa.me/${contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+}
+
+/** The salon's rating on Google, shown on the front page. Update when it changes. */
+export const googleRating = { score: "5.0", url: contact.mapsUrl };
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -439,5 +446,5 @@ export const serviceMinutes: Record<string, number> = {
 
 export const serviceDuration = (id: string) => serviceMinutes[id] ?? 60;
 
-/** When the salon closes (24h). PROVISIONAL, from the "10:00 — 10:00" hours. */
+/** When the salon closes (24h): the 22:00 in the opening hours above. */
 export const salonCloses = "22:00";

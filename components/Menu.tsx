@@ -44,7 +44,7 @@ export default function Menu({ onBook }: { onBook: (id: string) => void }) {
           </h2>
           <p className="mt-6 max-w-xl font-body text-base font-light leading-relaxed text-muted-foreground">
             Every treatment and its price, in one place. Choose a service to
-            request your appointment.
+            book your appointment.
           </p>
         </Reveal>
 
