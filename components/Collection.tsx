@@ -82,7 +82,7 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
               </div>
             );
           })}
-          <p className="collection-note">All prices in AED, with the launch offer applied. Ranged services are confirmed with your artisan before treatment begins.</p>
+          <p className="collection-note">All prices in AED.{launchOffer.percent > 0 && " The launch offer is applied."} Ranged services are confirmed with your artisan before treatment begins.</p>
         </div>
       </div>
     </section>

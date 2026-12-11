@@ -179,7 +179,7 @@ export function formatPrice(price: string) {
  * prices in the menu stay the normal ones; the site shows the offer price with
  * the normal price struck through. Set `percent` to 0 to end the offer.
  */
-export const launchOffer = { percent: 15 };
+export const launchOffer = { percent: 0 };
 
 /**
  * The price after the launch offer, rounded up to a whole dirham:
