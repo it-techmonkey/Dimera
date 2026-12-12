@@ -175,23 +175,24 @@ export function formatPrice(price: string) {
 }
 
 /**
- * The launch offer: this percentage comes off every price on the website. The
- * prices in the menu stay the normal ones; the site shows the offer price with
- * the normal price struck through. Set `percent` to 0 to end the offer.
+ * The launch offer. Prices in the menu are what customers pay. While `percent`
+ * is above 0, the site also shows a higher price struck through, chosen so the
+ * price paid is that percentage below it. Set `percent` to 0 to hide it.
  */
-export const launchOffer = { percent: 0 };
+export const launchOffer = { percent: 15 };
 
 /**
- * The price after the launch offer, rounded up to a whole dirham:
- * "75" → "64", "From 200" → "From 170", "40–50" → "34–43". Null when there is
- * no offer or the price has no number ("Price on consultation").
+ * The struck-through price for a price text, rounded up to a whole dirham so the
+ * saving is at least `percent`: "100" → "118", "From 200" → "From 236",
+ * "40–50" → "48–59". Null when there is no offer or the price has no number
+ * ("Price on consultation").
  */
-export function offerPrice(price: string): string | null {
+export function strikePrice(price: string): string | null {
   const off = launchOffer.percent;
   if (!(off > 0 && off < 100) || !/\d/.test(price)) return null;
   return price.replace(/\d+(?:\.\d+)?/g, (n) =>
-    // Work in whole fils first so 0.1 + 0.2 style float noise can't tip the rounding.
-    String(Math.ceil(Math.round(Number(n) * (100 - off)) / 100)),
+    // Whole fils first, so float noise (e.g. 0.1 + 0.2) can't tip the rounding.
+    String(Math.ceil(Math.round((Number(n) * 10000) / (100 - off)) / 100)),
   );
 }
 

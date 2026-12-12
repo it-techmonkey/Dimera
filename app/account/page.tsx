@@ -5,7 +5,7 @@ import LoyaltyCard from "@/components/account/LoyaltyCard";
 import PhoneForm from "@/components/account/PhoneForm";
 import { fromMinutes, toMinutes } from "@/lib/availability";
 import { serviceName, type Booking } from "@/lib/bookings";
-import { contact, findTreatment, formatPrice, offerPrice } from "@/lib/data";
+import { contact, findTreatment, formatPrice } from "@/lib/data";
 import { calendarLink } from "@/lib/email/templates";
 import { getCustomer } from "@/lib/customer/auth";
 import { listMyBookings } from "@/lib/customer/data";
@@ -81,7 +81,7 @@ export default async function AccountPage() {
             )}
             {visit && <span className="acct-tag">Visit {visit}</span>}
             {reward && <span className="acct-tag acct-tag-gold">Reward: {reward.label}</span>}
-            {!past && price && <span className="acct-tag">{formatPrice(offerPrice(price) ?? price)}</span>}
+            {!past && price && <span className="acct-tag">{formatPrice(price)}</span>}
           </p>
           {b.notes && <p className="acct-note">Your note: {b.notes}</p>}
         </div>
