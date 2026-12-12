@@ -173,8 +173,6 @@
 .portal-section .door-invitation { bottom: 4%; justify-content: space-between; }
 .door-intro, .door-actions { display: flex; flex-direction: column; align-items: center; padding: 0 14px; }
 .portal-section .door-invitation .door-descriptor { margin: 12px 0 0; font: 400 12px/1.7 var(--font-ui); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-.portal-section .door-invitation .door-offer { margin: 11px 0 0; padding: 6px 12px; border: 1px solid var(--champagne); background: rgba(247,244,238,.72); font: 400 12px/1.4 var(--font-ui); font-style: normal; letter-spacing: .04em; color: var(--ink); }
-.portal-section .door-invitation .door-offer strong { font-weight: 500; }
 .door-buttons { display: flex; gap: 8px; }
 .portal-section .door-invitation .door-book,
 .portal-section .door-invitation .door-whatsapp { display: inline-flex; align-items: center; justify-content: center; margin: 0; min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); font: 500 12px/1 var(--font-ui); letter-spacing: var(--track-button); text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background .25s, color .25s; }
@@ -194,7 +192,6 @@
 }
 @media (max-width: 360px) {
   .portal-section .door-invitation .door-book span { display: none; }
-  .portal-section .door-invitation .door-offer { font-size: 11px; }
 }
 @media (max-height: 700px) {
   .portal-section .door-invitation .door-explore { display: none; }

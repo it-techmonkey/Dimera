@@ -13,7 +13,6 @@ import {
   formatPrice,
   launchOffer,
   menuItems,
-  offerPrice,
   priceMenu,
   stylists,
   team,
@@ -367,7 +366,6 @@ export default function BookingDrawer({
   // "Send booking on WhatsApp": whatever has been filled in so far goes into the
   // message; anything still empty is simply left out. Nothing is saved here.
   const whatsappBookingHref = (() => {
-    const offer = selectedService ? offerPrice(selectedService.price) : null;
     const artisan =
       form.stylist === "any"
         ? "No preference"
@@ -375,10 +373,8 @@ export default function BookingDrawer({
     const groups = [
       [
         selectedService &&
-          `Treatment: ${selectedService.name}, ${
-            offer
-              ? `${formatPrice(offer)} (${launchOffer.percent}% launch offer)`
-              : formatPrice(selectedService.price)
+          `Treatment: ${selectedService.name}, ${formatPrice(selectedService.price)}${
+            launchOffer.percent > 0 ? ` (${launchOffer.percent}% launch offer)` : ""
           }`,
         form.appointment_date && `Preferred date: ${formatDate(form.appointment_date)}`,
         form.appointment_time && `Preferred time: ${form.appointment_time}`,
