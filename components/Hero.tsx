@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { contact, googleRating, launchOffer } from "@/lib/data";
+import { contact, googleRating } from "@/lib/data";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (value: number) => {
@@ -97,7 +97,6 @@ export default function Hero({ onPassedChange, onBook }: { onPassedChange: (pass
             <div className="door-intro">
               <p>The ritual of transformation, refined.</p>
               <p className="door-descriptor">Nails · Lashes · Brows · Waxing · Hair<br />Ladies&rsquo; salon in JVC, Dubai</p>
-              {launchOffer.percent > 0 && <p className="door-offer"><strong>{launchOffer.percent}% launch offer</strong> on every treatment</p>}
             </div>
             <div className="door-actions">
               <div className="door-buttons">

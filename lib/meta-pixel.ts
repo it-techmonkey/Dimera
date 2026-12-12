@@ -2,7 +2,7 @@
  * Meta (Facebook) Pixel helpers. Browser-only: every call is a no-op on the
  * server, before the pixel has loaded, and on /admin (staff visits aren't counted).
  */
-import { findTreatment, offerPrice } from "@/lib/data";
+import { findTreatment } from "@/lib/data";
 
 export const PIXEL_ID = "1901646164293929";
 
@@ -73,14 +73,13 @@ export function track(
 
 /**
  * The parameters Meta expects for a treatment: what it is and what it costs
- * (in AED, after the launch offer). A price range counts at its lower end; a
+ * (in AED, the price the customer pays). A price range counts at its lower end; a
  * price with no number ("Price on consultation") is sent without a value.
  */
 export function serviceParams(serviceId: string) {
   const item = findTreatment(serviceId);
   if (!item) return { content_ids: [serviceId], content_type: "product" };
-  const shown = offerPrice(item.price) ?? item.price;
-  const amount = Number(shown.match(/\d+(?:\.\d+)?/)?.[0]);
+  const amount = Number(item.price.match(/\d+(?:\.\d+)?/)?.[0]);
   return {
     content_ids: [item.id],
     content_name: item.name,
