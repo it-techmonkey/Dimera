@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import { launchOffer, offerPrice, priceMenu } from "@/lib/data";
+import { launchOffer, priceMenu, strikePrice } from "@/lib/data";
 import Price from "./Price";
 import Reveal from "./Reveal";
 
@@ -87,7 +87,7 @@ export default function Menu({ onBook }: { onBook: (id: string) => void }) {
           className="mt-8 border-t border-border lg:mt-10"
         >
           {group.items.map((item) => {
-            const onOffer = !!offerPrice(item.price);
+            const onOffer = !!strikePrice(item.price);
             return (
               <li key={item.id} className="border-b border-border">
                 <button

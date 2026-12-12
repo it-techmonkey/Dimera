@@ -1,4 +1,4 @@
-import { findTreatment, formatPrice, launchOffer, offerPrice } from "./data";
+import { findTreatment, formatPrice } from "./data";
 import { salonNow, salonToday } from "./time";
 
 export const paymentMethods = [
@@ -52,13 +52,9 @@ export function parseAmount(input: string): string | null {
 export function listPrice(serviceId: string) {
   const price = findTreatment(serviceId)?.price;
   if (!price) return { suggested: "", hint: null as string | null };
-  const offer = offerPrice(price);
   return {
-    // What to charge: the launch-offer price while the offer runs.
-    suggested: /^\d+$/.test(price) ? (offer ?? price) : "",
-    hint: offer
-      ? `Launch offer price: ${formatPrice(offer)} (${launchOffer.percent}% off ${formatPrice(price)})`
-      : `List price: ${formatPrice(price)}`,
+    suggested: /^\d+$/.test(price) ? price : "",
+    hint: `List price: ${formatPrice(price)}`,
   };
 }
 

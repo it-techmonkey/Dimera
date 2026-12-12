@@ -31,7 +31,7 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
       {launchOffer.percent > 0 && (
         <p className="launch-offer" role="note">
           <strong>{launchOffer.percent}% launch offer</strong>
-          <span>on every treatment. The prices below already include it.</span>
+          <span>on every treatment. The prices shown are the offer prices.</span>
         </p>
       )}
       <div className="treatment-layout">
@@ -82,7 +82,7 @@ export default function Collection({ onBook }: { onBook: (id: string) => void })
               </div>
             );
           })}
-          <p className="collection-note">All prices in AED.{launchOffer.percent > 0 && " The launch offer is applied."} Ranged services are confirmed with your artisan before treatment begins.</p>
+          <p className="collection-note">All prices in AED.{launchOffer.percent > 0 && " The launch offer is included."} Ranged services are confirmed with your artisan before treatment begins.</p>
         </div>
       </div>
     </section>
