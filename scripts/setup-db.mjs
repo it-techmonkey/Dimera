@@ -183,5 +183,13 @@ await sql`
   ON reservations (lower(email)) WHERE email IS NOT NULL
 `;
 
+// Who is emailed about new website bookings (dashboard, Settings). Kept in lower case.
+await sql`
+  CREATE TABLE IF NOT EXISTS notification_emails (
+    email      text PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )
+`;
+
 const [{ count }] = await sql`SELECT count(*)::int AS count FROM reservations`;
 console.log(`Database is ready (${count} reservations).`);

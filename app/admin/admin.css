@@ -743,6 +743,25 @@
   list-style: none;
 }
 
+/* ---------- Laptops: keep every menu link in view ---------- */
+
+@media (max-width: 1439px) {
+  .adm-nav-link {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 1339px) {
+  .adm-nav {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .adm-header > .adm-actions {
+    margin-left: auto;
+  }
+}
+
 /* ---------- Phones and small tablets ---------- */
 
 @media (max-width: 820px) {
