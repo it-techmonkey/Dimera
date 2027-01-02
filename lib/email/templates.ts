@@ -200,6 +200,19 @@ export function salonAlertEmail(b: Booking, roster: Roster) {
   });
 }
 
+/** Sent from Settings to check that an address gets the booking alerts. */
+export function testAlertEmail() {
+  return render({
+    subject: "Test email: Dimera booking alerts",
+    preheader: "This address is on the list for new booking emails.",
+    heading: "Booking emails are working",
+    paragraphs: [
+      "This is a test from the Dimera dashboard. This address will get an email each time a customer books on the website.",
+    ],
+    button: { label: "Open the dashboard", url: `${siteUrl()}/admin` },
+  });
+}
+
 export function customerEmail(
   b: Booking,
   kind: EmailKind,

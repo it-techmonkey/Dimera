@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/attendance", label: "Attendance" },
   { href: "/admin/commission", label: "Commission" },
   { href: "/admin/staff", label: "Staff" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 export default function AdminNav({

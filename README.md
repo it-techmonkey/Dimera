@@ -104,8 +104,13 @@ that changes `scripts/setup-db.mjs`.
 
 Sent through [Resend](https://resend.com), using the settings in `.env.example`.
 
-- **New website booking:** an alert to `ADMIN_NOTIFY_EMAIL` (replying writes to the
-  customer) and a "request received" email to the customer.
+- **New website booking:** an alert to the salon (replying writes to the customer)
+  and a "request received" email to the customer.
+- **Who gets the alert** is set in the dashboard under **Settings** (up to 10
+  addresses, each with a "Send test" button). While that list is empty,
+  `ADMIN_NOTIFY_EMAIL` is used. Needs `npm run db:setup` (adds the
+  `notification_emails` table; safe to repeat).
+- Customer replies go to `EMAIL_REPLY_TO`, or else the first alert address.
 - **Confirm, decline, cancel or reschedule in the dashboard:** the customer is
   emailed. Undoing a mistake (e.g. completed back to confirmed) sends nothing.
 - **Reminder:** `/api/cron/reminders` runs daily at 08:00 Dubai time (see
